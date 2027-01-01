@@ -57,10 +57,10 @@ footer{font-size:.85rem;margin-top:10px}
 <main>
 
 <nav class="tabs" aria-label="Kategorier">
-  <button class="tab active" data-tab="bp">Blodtrykk</button>
-  <button class="tab" data-tab="daily">Dagsform</button>
-  <button class="tab" data-tab="sleep">Søvn</button>
-  <button class="tab" data-tab="toilet">Toalett</button>
+  <button type="button" class="tab active" data-tab="bp">Blodtrykk</button>
+  <button type="button" class="tab" data-tab="daily">Dagsform</button>
+  <button type="button" class="tab" data-tab="sleep">Søvn</button>
+  <button type="button" class="tab" data-tab="toilet">Toalett</button>
 </nav>
 
 <section class="panel active" id="panel-bp">
@@ -75,7 +75,7 @@ footer{font-size:.85rem;margin-top:10px}
   </form>
   <div class="filters" data-filter="bp"></div>
   <div class="entries" id="bpEntries"></div>
-  <button class="showmore" data-more="bp">+ Vis flere</button>
+  <button type="button" class="showmore" data-more="bp">+ Vis flere</button>
   <h3>Graf</h3>
   <div class="periods" data-period="bp"></div>
   <div class="chart"><canvas id="bpChart" aria-label="Blodtrykksgraf"></canvas></div>
@@ -101,7 +101,7 @@ footer{font-size:.85rem;margin-top:10px}
   </form>
   <div class="filters" data-filter="daily"></div>
   <div class="entries" id="dailyEntries"></div>
-  <button class="showmore" data-more="daily">+ Vis flere</button>
+  <button type="button" class="showmore" data-more="daily">+ Vis flere</button>
   <h3>Gjennomsnittlig vurdering</h3>
   <div class="periods" data-period="daily"></div>
   <div class="chart"><canvas id="dailyChart" aria-label="Gjennomsnittlig dagsform"></canvas></div>
@@ -121,7 +121,7 @@ footer{font-size:.85rem;margin-top:10px}
   </form>
   <div class="filters" data-filter="sleep"></div>
   <div class="entries" id="sleepEntries"></div>
-  <button class="showmore" data-more="sleep">+ Vis flere</button>
+  <button type="button" class="showmore" data-more="sleep">+ Vis flere</button>
   <h3>Graf</h3>
   <div class="periods" data-period="sleep"></div>
   <div class="chart"><canvas id="sleepChart" aria-label="Søvnscore og timer"></canvas></div>
@@ -145,7 +145,7 @@ footer{font-size:.85rem;margin-top:10px}
   </form>
   <div class="filters" data-filter="toilet"></div>
   <div class="entries" id="toiletEntries"></div>
-  <button class="showmore" data-more="toilet">+ Vis flere</button>
+  <button type="button" class="showmore" data-more="toilet">+ Vis flere</button>
   <h3>Totalt antall etter periode</h3>
   <div class="periods" data-period="toilet"></div>
   <div class="chart"><canvas id="toiletChart" aria-label="Toalettbesøk etter type"></canvas></div>
@@ -155,10 +155,10 @@ footer{font-size:.85rem;margin-top:10px}
 <section class="tools">
   <h2>Sikkerhetskopi</h2>
   <div class="toolsrow">
-    <button id="backup">Lagre JSON i Filer</button>
+    <button type="button" id="backup">Lagre JSON i Filer</button>
     <label class="filelabel" for="restore">Gjenopprett fra JSON</label>
     <input id="restore" type="file" accept=".json,application/json">
-    <button id="clear" class="danger">Slett alle data</button>
+    <button type="button" id="clear" class="danger">Slett alle data</button>
   </div>
   <div id="status" class="status" role="status"></div>
   <footer>Data lagres i denne nettleseren. Sikkerhetskopier før du bytter enhet eller sletter nettleserdata.</footer>
@@ -181,25 +181,41 @@ const reasonOptions = [
   "Søvn", "Smerter", "Stress", "Sykdom",
   "Aktivitet", "Mat", "Annet", "Lite energi"
 ];
-
 const $ = id => document.getElementById(id);
 
 function emptyData() {
   return Object.fromEntries(types.map(type => [type, []]));
 }
+
+function uid() {
+  return crypto.randomUUID
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
 function readData() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
-    return Object.fromEntries(types.map(type => [
+    const result = Object.fromEntries(types.map(type => [
       type,
-      Array.isArray(saved[type]) ? saved[type] : []
+      Array.isArray(saved[type])
+        ? saved[type].map(item => ({
+            ...item,
+            id: item.id || uid()
+          }))
+        : []
     ]));
+
+    // Behold ID-ene også etter at siden lastes inn på nytt.
+    localStorage.setItem(KEY, JSON.stringify(result));
+    return result;
   } catch {
     return emptyData();
   }
 }
 
 let data = readData();
+
 const state = {
   filter:{bp:"Alle",daily:"Alle",sleep:"Alle",toilet:"Alle"},
   period:{bp:"daily",daily:"weekly",sleep:"daily",toilet:"daily"},
@@ -223,13 +239,12 @@ document.querySelectorAll('input[type="date"]').forEach(input => {
 function setStatus(message) {
   $("status").textContent = message;
 }
+
 function save() {
   localStorage.setItem(KEY, JSON.stringify(data));
   render();
 }
-function uid() {
-  return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
-}
+
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&":"&amp;",
@@ -295,6 +310,7 @@ function setupForm(formId, type, buildItem) {
     item.id = uid();
     data[type].push(item);
     state.shown[type] = 5;
+    state.filter[type] = "Alle";
     save();
 
     event.target.reset();
@@ -412,20 +428,27 @@ document.querySelectorAll("[data-more]").forEach(button => {
 function filteredEntries(type) {
   const filter = state.filter[type];
   const now = new Date();
+  const todayStart = new Date(`${today()}T00:00:00`);
 
   return [...data[type]]
     .filter(item => {
       if (filter === "Alle") return true;
 
       const date = new Date(`${item.date}T00:00:00`);
+      if (Number.isNaN(date.getTime())) return false;
+
       if (filter === "Dette året") {
         return date.getFullYear() === now.getFullYear();
       }
 
       const days = filter === "7 dager" ? 7 : 30;
-      return now - date >= 0 && now - date <= days * 86400000;
+      const age = todayStart - date;
+      return age >= 0 && age < days * 86400000;
     })
-    .sort((a,b) => b.date.localeCompare(a.date));
+    .sort((a,b) =>
+      b.date.localeCompare(a.date) ||
+      String(b.id).localeCompare(String(a.id))
+    );
 }
 
 function renderEntries(type) {
@@ -434,24 +457,24 @@ function renderEntries(type) {
   list.innerHTML = "";
 
   if (!items.length) {
-    list.innerHTML = '<div class="muted">Ingen oppføringer ennå.</div>';
+    list.innerHTML = '<div class="muted">Ingen oppføringer i dette filteret.</div>';
   }
 
   items.slice(0, state.shown[type]).forEach(item => {
     let detail = "";
 
     if (type === "bp") {
-      detail = `${item.systolic}/${item.diastolic} mmHg`;
+      detail = `${escapeHTML(item.systolic)}/${escapeHTML(item.diastolic)} mmHg`;
     } else if (type === "daily") {
-      detail = `Vurdering: ${item.rating}/5 · Årsaker: ${
+      detail = `Vurdering: ${escapeHTML(item.rating)}/5 · Årsaker: ${
         escapeHTML((item.reasons || []).join(", ") || "Ingen")
       }${item.other ? ` · ${escapeHTML(item.other)}` : ""}`;
     } else if (type === "sleep") {
-      detail = `Score: ${item.score}/100 · ${item.hours} timer`;
+      detail = `Score: ${escapeHTML(item.score)}/100 · ${escapeHTML(item.hours)} timer`;
     } else {
       detail = `<span style="color:${colors[item.stool] || "#333"}">${
-        escapeHTML(item.stool)
-      }</span> · Antall: ${item.count} · ${escapeHTML(item.cause)}${
+        escapeHTML(item.stool || "Ukjent type")
+      }</span> · Antall: ${escapeHTML(item.count)} · ${escapeHTML(item.cause)}${
         item.comment ? ` · ${escapeHTML(item.comment)}` : ""
       }`;
     }
@@ -459,15 +482,16 @@ function renderEntries(type) {
     const entry = document.createElement("div");
     entry.className = "entry";
     entry.innerHTML = `
-      <button class="delete" aria-label="Slett oppføring">Slett</button>
+      <button type="button" class="delete" aria-label="Slett oppføring">Slett</button>
       <strong>${escapeHTML(item.date)}</strong>${detail}
     `;
 
     entry.querySelector(".delete").addEventListener("click", () => {
-      if (confirm("Slette denne oppføringen?")) {
-        data[type] = data[type].filter(other => other.id !== item.id);
-        save();
-      }
+      if (!confirm("Slette denne oppføringen?")) return;
+
+      data[type] = data[type].filter(other => other.id !== item.id);
+      save();
+      setStatus("Oppføringen er slettet.");
     });
 
     list.appendChild(entry);
@@ -503,6 +527,7 @@ function aggregate(records, period, field, sum=false) {
   const grouped = new Map();
 
   records.forEach(item => {
+    if (!item.date) return;
     const key = bucketKey(item.date, period);
     if (!grouped.has(key)) grouped.set(key, []);
     grouped.get(key).push(Number(item[field]) || 0);
@@ -521,7 +546,7 @@ function aggregate(records, period, field, sum=false) {
 
 function drawChart(canvas, series, options={}) {
   const rect = canvas.getBoundingClientRect();
-  if (!rect.width) return;
+  if (!rect.width || !rect.height) return;
 
   const ratio = window.devicePixelRatio || 1;
   canvas.width = rect.width * ratio;
@@ -631,7 +656,8 @@ function renderCharts() {
   ], {dynamic:true});
 
   const toiletPeriod = state.period.toilet;
-  const keys = [...new Set(data.toilet.map(item => bucketKey(item.date,toiletPeriod)))]
+  const keys = [...new Set(data.toilet.filter(item => item.date)
+    .map(item => bucketKey(item.date,toiletPeriod)))]
     .sort()
     .slice(-16);
 
@@ -669,8 +695,6 @@ function render() {
   renderCharts();
 }
 
-/* På iPhone prøver knappen å åpne Del-menyen.
-   Der kan du velge «Lagre i Filer» og iCloud Drive. */
 $("backup").addEventListener("click", async () => {
   const filename = `helseoversikt-${today()}.json`;
   const json = JSON.stringify(data, null, 2);
@@ -712,6 +736,7 @@ $("restore").addEventListener("change", async event => {
     }
 
     if (!confirm("Gjenoppretting erstatter dataene som finnes nå. Fortsette?")) {
+      event.target.value = "";
       return;
     }
 
@@ -747,3 +772,4 @@ render();
 </script>
 </body>
 </html>
+
