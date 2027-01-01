@@ -170,7 +170,7 @@ footer{font-size:.85rem;margin-top:10px}
 "use strict";
 
 const KEY = "helseoversikt_data_v2";
-const types = ["bp", "daily", "sleep", "toilet"];
+const types = ["bp","daily","sleep","toilet"];
 const colors = {
   "Diaré":"#c0392b",
   "Løs":"#e67e22",
@@ -178,38 +178,32 @@ const colors = {
   "Hard":"#5265b4"
 };
 const reasonOptions = [
-  "Søvn", "Smerter", "Stress", "Sykdom",
-  "Aktivitet", "Mat", "Annet", "Lite energi"
+  "Søvn","Smerter","Stress","Sykdom",
+  "Aktivitet","Mat","Annet","Lite energi"
 ];
 const $ = id => document.getElementById(id);
 
-function emptyData() {
-  return Object.fromEntries(types.map(type => [type, []]));
-}
-
 function uid() {
-  return crypto.randomUUID
+  return globalThis.crypto?.randomUUID
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function emptyData() {
+  return Object.fromEntries(types.map(type => [type,[]]));
 }
 
 function readData() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
-    const result = Object.fromEntries(types.map(type => [
+    return Object.fromEntries(types.map(type => [
       type,
       Array.isArray(saved[type])
-        ? saved[type].map(item => ({
-            ...item,
-            id: item.id || uid()
-          }))
+        ? saved[type].map(item => ({...item,id:item.id || uid()}))
         : []
     ]));
-
-    // Behold ID-ene også etter at siden lastes inn på nytt.
-    localStorage.setItem(KEY, JSON.stringify(result));
-    return result;
-  } catch {
+  } catch (error) {
+    console.error("Kunne ikke lese lokal lagring:", error);
     return emptyData();
   }
 }
@@ -228,30 +222,35 @@ const state = {
 };
 
 function today() {
-  const date = new Date();
-  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
 
-document.querySelectorAll('input[type="date"]').forEach(input => {
-  input.value = today();
-});
+document.querySelectorAll('input[type="date"]').forEach(input => input.value = today());
 
 function setStatus(message) {
   $("status").textContent = message;
 }
 
+/* Vis lista uansett; gi beskjed dersom nettleseren blokkerer lagring. */
 function save() {
-  localStorage.setItem(KEY, JSON.stringify(data));
+  let stored = true;
+  try {
+    localStorage.setItem(KEY, JSON.stringify(data));
+  } catch (error) {
+    stored = false;
+    console.error("Kunne ikke lagre til localStorage:", error);
+  }
+
   render();
+  setStatus(stored
+    ? "Oppføringen er lagret på denne enheten."
+    : "Oppføringen vises nå, men nettleseren kunne ikke lagre den. Dataene kan forsvinne når siden lukkes.");
 }
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   })[char]);
 }
 
@@ -269,12 +268,12 @@ function makeChoices(containerId, values, stateKey, multiple=false) {
         const selected = new Set(state[stateKey]);
         selected.has(value) ? selected.delete(value) : selected.add(value);
         state[stateKey] = [...selected];
-        button.classList.toggle("active", selected.has(value));
+        button.classList.toggle("active",selected.has(value));
       } else {
         state[stateKey] = value;
-        root.querySelectorAll("button").forEach(item => {
-          item.classList.toggle("active", item === button);
-        });
+        root.querySelectorAll("button").forEach(item =>
+          item.classList.toggle("active",item === button)
+        );
       }
     });
 
@@ -282,26 +281,26 @@ function makeChoices(containerId, values, stateKey, multiple=false) {
   });
 }
 
-makeChoices("ratings", [1,2,3,4,5], "rating");
-makeChoices("reasons", reasonOptions, "reasons", true);
-makeChoices("stools", Object.keys(colors), "stool");
-makeChoices("counts", Array.from({length:11}, (_,index) => index), "count");
-makeChoices("causes", ["Nerver","Mat","Drikke","Ukjent"], "cause");
+makeChoices("ratings",[1,2,3,4,5],"rating");
+makeChoices("reasons",reasonOptions,"reasons",true);
+makeChoices("stools",Object.keys(colors),"stool");
+makeChoices("counts",Array.from({length:11},(_,i)=>i),"count");
+makeChoices("causes",["Nerver","Mat","Drikke","Ukjent"],"cause");
 
 document.querySelectorAll(".tab").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach(item => {
-      item.classList.toggle("active", item === button);
-    });
-    document.querySelectorAll(".panel").forEach(panel => {
-      panel.classList.toggle("active", panel.id === `panel-${button.dataset.tab}`);
-    });
+  button.addEventListener("click",() => {
+    document.querySelectorAll(".tab").forEach(item =>
+      item.classList.toggle("active",item === button)
+    );
+    document.querySelectorAll(".panel").forEach(panel =>
+      panel.classList.toggle("active",panel.id === `panel-${button.dataset.tab}`)
+    );
     render();
   });
 });
 
-function setupForm(formId, type, buildItem) {
-  $(formId).addEventListener("submit", event => {
+function setupForm(formId,type,buildItem) {
+  $(formId).addEventListener("submit",event => {
     event.preventDefault();
 
     const item = buildItem();
@@ -311,13 +310,11 @@ function setupForm(formId, type, buildItem) {
     data[type].push(item);
     state.shown[type] = 5;
     state.filter[type] = "Alle";
-    save();
 
     event.target.reset();
-    event.target.querySelectorAll(".choice").forEach(button => {
-      button.classList.remove("active");
-    });
-
+    event.target.querySelectorAll(".choice").forEach(button =>
+      button.classList.remove("active")
+    );
     const dateInput = event.target.querySelector('input[type="date"]');
     if (dateInput) dateInput.value = today();
 
@@ -331,22 +328,21 @@ function setupForm(formId, type, buildItem) {
       state.cause = null;
     }
 
-    setStatus("Oppføringen er lagret.");
+    save();
   });
 }
 
-setupForm("bpForm", "bp", () => ({
+setupForm("bpForm","bp",() => ({
   date:$("bpDate").value,
   systolic:Number($("sys").value),
   diastolic:Number($("dia").value)
 }));
 
-setupForm("dailyForm", "daily", () => {
+setupForm("dailyForm","daily",() => {
   if (!state.rating) {
     setStatus("Velg vurdering fra 1 til 5.");
     return null;
   }
-
   return {
     date:$("dailyDate").value,
     rating:Number(state.rating),
@@ -355,18 +351,17 @@ setupForm("dailyForm", "daily", () => {
   };
 });
 
-setupForm("sleepForm", "sleep", () => ({
+setupForm("sleepForm","sleep",() => ({
   date:$("sleepDate").value,
   score:Number($("score").value),
   hours:Number($("hours").value)
 }));
 
-setupForm("toiletForm", "toilet", () => {
+setupForm("toiletForm","toilet",() => {
   if (!state.stool || state.count === null || !state.cause) {
     setStatus("Velg avføringstype, antall og årsak.");
     return null;
   }
-
   return {
     date:$("toiletDate").value,
     stool:state.stool,
@@ -383,10 +378,7 @@ const periodOptions = {
   toilet:["daily","monthly","yearly"]
 };
 const periodNames = {
-  daily:"Daglig",
-  weekly:"Ukentlig",
-  monthly:"Månedlig",
-  yearly:"Årlig"
+  daily:"Daglig",weekly:"Ukentlig",monthly:"Månedlig",yearly:"Årlig"
 };
 
 document.querySelectorAll("[data-period]").forEach(group => {
@@ -395,7 +387,7 @@ document.querySelectorAll("[data-period]").forEach(group => {
     button.type = "button";
     button.className = "period";
     button.textContent = periodNames[period];
-    button.addEventListener("click", () => {
+    button.addEventListener("click",() => {
       state.period[group.dataset.period] = period;
       render();
     });
@@ -409,7 +401,7 @@ document.querySelectorAll("[data-filter]").forEach(group => {
     button.type = "button";
     button.className = "filter";
     button.textContent = filter;
-    button.addEventListener("click", () => {
+    button.addEventListener("click",() => {
       state.filter[group.dataset.filter] = filter;
       state.shown[group.dataset.filter] = 5;
       render();
@@ -419,7 +411,7 @@ document.querySelectorAll("[data-filter]").forEach(group => {
 });
 
 document.querySelectorAll("[data-more]").forEach(button => {
-  button.addEventListener("click", () => {
+  button.addEventListener("click",() => {
     state.shown[button.dataset.more] += 5;
     render();
   });
@@ -428,26 +420,22 @@ document.querySelectorAll("[data-more]").forEach(button => {
 function filteredEntries(type) {
   const filter = state.filter[type];
   const now = new Date();
-  const todayStart = new Date(`${today()}T00:00:00`);
+  const startToday = new Date(`${today()}T00:00:00`);
 
   return [...data[type]]
     .filter(item => {
       if (filter === "Alle") return true;
-
       const date = new Date(`${item.date}T00:00:00`);
       if (Number.isNaN(date.getTime())) return false;
-
-      if (filter === "Dette året") {
-        return date.getFullYear() === now.getFullYear();
-      }
+      if (filter === "Dette året") return date.getFullYear() === now.getFullYear();
 
       const days = filter === "7 dager" ? 7 : 30;
-      const age = todayStart - date;
+      const age = startToday - date;
       return age >= 0 && age < days * 86400000;
     })
     .sort((a,b) =>
-      b.date.localeCompare(a.date) ||
-      String(b.id).localeCompare(String(a.id))
+      String(b.date || "").localeCompare(String(a.date || "")) ||
+      String(b.id || "").localeCompare(String(a.id || ""))
     );
 }
 
@@ -460,7 +448,7 @@ function renderEntries(type) {
     list.innerHTML = '<div class="muted">Ingen oppføringer i dette filteret.</div>';
   }
 
-  items.slice(0, state.shown[type]).forEach(item => {
+  items.slice(0,state.shown[type]).forEach(item => {
     let detail = "";
 
     if (type === "bp") {
@@ -472,11 +460,9 @@ function renderEntries(type) {
     } else if (type === "sleep") {
       detail = `Score: ${escapeHTML(item.score)}/100 · ${escapeHTML(item.hours)} timer`;
     } else {
-      detail = `<span style="color:${colors[item.stool] || "#333"}">${
-        escapeHTML(item.stool || "Ukjent type")
-      }</span> · Antall: ${escapeHTML(item.count)} · ${escapeHTML(item.cause)}${
-        item.comment ? ` · ${escapeHTML(item.comment)}` : ""
-      }`;
+      detail = `<span style="color:${colors[item.stool] || "#333"}">${escapeHTML(item.stool || "Ukjent type")}</span> · Antall: ${
+        escapeHTML(item.count)
+      } · ${escapeHTML(item.cause)}${item.comment ? ` · ${escapeHTML(item.comment)}` : ""}`;
     }
 
     const entry = document.createElement("div");
@@ -486,9 +472,8 @@ function renderEntries(type) {
       <strong>${escapeHTML(item.date)}</strong>${detail}
     `;
 
-    entry.querySelector(".delete").addEventListener("click", () => {
+    entry.querySelector(".delete").addEventListener("click",() => {
       if (!confirm("Slette denne oppføringen?")) return;
-
       data[type] = data[type].filter(other => other.id !== item.id);
       save();
       setStatus("Oppføringen er slettet.");
@@ -501,50 +486,47 @@ function renderEntries(type) {
 
   document.querySelector(`[data-filter="${type}"]`)
     .querySelectorAll("button")
-    .forEach(button => {
-      button.classList.toggle("active", button.textContent === state.filter[type]);
-    });
+    .forEach(button =>
+      button.classList.toggle("active",button.textContent === state.filter[type])
+    );
 }
 
-function bucketKey(date, period) {
+function bucketKey(date,period) {
   if (period === "yearly") return date.slice(0,4);
   if (period === "monthly") return date.slice(0,7);
-
   if (period === "weekly") {
-    const value = new Date(`${date}T00:00:00`);
-    value.setDate(value.getDate() - ((value.getDay()+6)%7));
-    return value.toISOString().slice(0,10);
+    const d = new Date(`${date}T00:00:00`);
+    d.setDate(d.getDate() - ((d.getDay()+6)%7));
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
   }
-
   return date;
 }
 
-function bucketLabel(key, period) {
+function bucketLabel(key,period) {
   return period === "yearly" || period === "monthly" ? key : key.slice(5);
 }
 
-function aggregate(records, period, field, sum=false) {
+function aggregate(records,period,field,sum=false) {
   const grouped = new Map();
-
   records.forEach(item => {
     if (!item.date) return;
-    const key = bucketKey(item.date, period);
-    if (!grouped.has(key)) grouped.set(key, []);
+    const key = bucketKey(item.date,period);
+    if (!grouped.has(key)) grouped.set(key,[]);
     grouped.get(key).push(Number(item[field]) || 0);
   });
 
   return [...grouped]
     .sort((a,b) => a[0].localeCompare(b[0]))
     .slice(-16)
-    .map(([key, values]) => ({
-      label:bucketLabel(key, period),
+    .map(([key,values]) => ({
+      label:bucketLabel(key,period),
       value:sum
-        ? values.reduce((a,b) => a+b, 0)
-        : values.reduce((a,b) => a+b, 0) / values.length
+        ? values.reduce((a,b) => a+b,0)
+        : values.reduce((a,b) => a+b,0)/values.length
     }));
 }
 
-function drawChart(canvas, series, options={}) {
+function drawChart(canvas,series,options={}) {
   const rect = canvas.getBoundingClientRect();
   if (!rect.width || !rect.height) return;
 
@@ -555,46 +537,41 @@ function drawChart(canvas, series, options={}) {
   const ctx = canvas.getContext("2d");
   ctx.setTransform(ratio,0,0,ratio,0,0);
 
-  const width = rect.width;
-  const height = rect.height;
+  const width = rect.width, height = rect.height;
   const left = 42, right = 10, top = 12, bottom = 30;
-  const plotW = width-left-right;
-  const plotH = height-top-bottom;
-
+  const plotW = width-left-right, plotH = height-top-bottom;
   ctx.clearRect(0,0,width,height);
 
-  const values = series.flatMap(item => item.values.map(value => value.value));
-  let max = options.max ?? Math.max(1, ...values);
-  if (options.dynamic) max = Math.max(1, Math.ceil(max * 1.15));
+  const values = series.flatMap(s => s.values.map(v => v.value));
+  let max = options.max ?? Math.max(1,...values);
+  if (options.dynamic) max = Math.max(1,Math.ceil(max*1.15));
   const min = options.min ?? 0;
 
   ctx.font = "11px system-ui";
   ctx.fillStyle = "#637383";
   ctx.strokeStyle = "#e2e8ed";
 
-  for (let index=0; index<=4; index++) {
-    const y = top + plotH*index/4;
-    const value = max - (max-min)*index/4;
-
+  for (let i=0;i<=4;i++) {
+    const y = top + plotH*i/4;
+    const value = max - (max-min)*i/4;
     ctx.beginPath();
     ctx.moveTo(left,y);
     ctx.lineTo(width-right,y);
     ctx.stroke();
-    ctx.fillText(value.toFixed(max<=5 ? 1 : 0), 3, y+4);
+    ctx.fillText(value.toFixed(max<=5 ? 1 : 0),3,y+4);
   }
 
   const labels = series[0]?.values.map(item => item.label) || [];
   labels.forEach((text,index) => {
     if (labels.length>8 && index%Math.ceil(labels.length/8)!==0 && index!==labels.length-1) return;
     const x = left + (labels.length===1 ? plotW/2 : index*plotW/Math.max(1,labels.length-1));
-    ctx.fillText(text, x-12, height-8);
+    ctx.fillText(text,x-12,height-8);
   });
 
   series.forEach(item => {
     if (item.bars) {
       const count = item.values.length;
-      const barWidth = Math.max(4, plotW/Math.max(1,count)*0.6);
-
+      const barWidth = Math.max(4,plotW/Math.max(1,count)*0.6);
       item.values.forEach((value,index) => {
         const x = left + (index+0.5)*plotW/Math.max(1,count);
         const y = top + plotH - (value.value-min)/(max-min||1)*plotH;
@@ -607,13 +584,11 @@ function drawChart(canvas, series, options={}) {
     ctx.strokeStyle = item.color;
     ctx.lineWidth = 2;
     ctx.beginPath();
-
     item.values.forEach((value,index) => {
       const x = left + (item.values.length===1 ? plotW/2 : index*plotW/Math.max(1,item.values.length-1));
       const y = top + plotH - (value.value-min)/(max-min||1)*plotH;
       index ? ctx.lineTo(x,y) : ctx.moveTo(x,y);
     });
-
     ctx.stroke();
 
     item.values.forEach((value,index) => {
@@ -628,55 +603,47 @@ function drawChart(canvas, series, options={}) {
 }
 
 function renderCharts() {
-  const bpPeriod = state.period.bp;
-
-  drawChart($("bpChart"), [
-    {values:aggregate(data.bp,bpPeriod,"systolic"),color:"#c0392b"},
-    {values:aggregate(data.bp,bpPeriod,"diastolic"),color:"#2463a0"}
+  drawChart($("bpChart"),[
+    {values:aggregate(data.bp,state.period.bp,"systolic"),color:"#c0392b"},
+    {values:aggregate(data.bp,state.period.bp,"diastolic"),color:"#2463a0"}
   ]);
 
-  drawChart($("dailyChart"), [
+  drawChart($("dailyChart"),[
     {values:aggregate(data.daily,state.period.daily,"rating"),color:"#27865b"}
-  ], {max:5});
+  ],{max:5});
 
   const reasonCounts = Object.fromEntries(reasonOptions.map(reason => [reason,0]));
   data.daily.forEach(item => (item.reasons || []).forEach(reason => {
     if (reason in reasonCounts) reasonCounts[reason]++;
   }));
-
-  drawChart($("reasonChart"), [{
-    bars:true,
-    color:"#5265b4",
+  drawChart($("reasonChart"),[{
+    bars:true,color:"#5265b4",
     values:Object.entries(reasonCounts).map(([label,value]) => ({label,value}))
-  }], {dynamic:true});
+  }],{dynamic:true});
 
-  drawChart($("sleepChart"), [
+  drawChart($("sleepChart"),[
     {values:aggregate(data.sleep,state.period.sleep,"score"),color:"#2463a0"},
     {values:aggregate(data.sleep,state.period.sleep,"hours"),color:"#e67e22"}
-  ], {dynamic:true});
+  ],{dynamic:true});
 
-  const toiletPeriod = state.period.toilet;
+  const period = state.period.toilet;
   const keys = [...new Set(data.toilet.filter(item => item.date)
-    .map(item => bucketKey(item.date,toiletPeriod)))]
-    .sort()
-    .slice(-16);
+    .map(item => bucketKey(item.date,period)))]
+    .sort().slice(-16);
 
   const toiletSeries = Object.entries(colors).map(([stool,color]) => ({
     color,
     values:keys.map(key => ({
-      label:bucketLabel(key,toiletPeriod),
+      label:bucketLabel(key,period),
       value:data.toilet
-        .filter(item => bucketKey(item.date,toiletPeriod)===key && item.stool===stool)
-        .reduce((total,item) => total + (Number(item.count)||0),0)
+        .filter(item => bucketKey(item.date,period)===key && item.stool===stool)
+        .reduce((total,item) => total+(Number(item.count)||0),0)
     }))
   }));
-
-  drawChart($("toiletChart"), toiletSeries, {dynamic:true});
+  drawChart($("toiletChart"),toiletSeries,{dynamic:true});
 
   $("toiletLegend").innerHTML = Object.entries(colors)
-    .map(([name,color]) =>
-      `<span><i class="dot" style="background:${color}"></i>${name}</span>`
-    )
+    .map(([name,color]) => `<span><i class="dot" style="background:${color}"></i>${name}</span>`)
     .join("");
 }
 
@@ -695,10 +662,10 @@ function render() {
   renderCharts();
 }
 
-$("backup").addEventListener("click", async () => {
+$("backup").addEventListener("click",async () => {
   const filename = `helseoversikt-${today()}.json`;
-  const json = JSON.stringify(data, null, 2);
-  const file = new File([json], filename, {type:"application/json"});
+  const json = JSON.stringify(data,null,2);
+  const file = new File([json],filename,{type:"application/json"});
 
   if (navigator.canShare && navigator.canShare({files:[file]})) {
     try {
@@ -710,31 +677,27 @@ $("backup").addEventListener("click", async () => {
     }
   }
 
-  const blob = new Blob([json], {type:"application/json"});
+  const blob = new Blob([json],{type:"application/json"});
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
-
   link.href = url;
   link.download = filename;
   document.body.appendChild(link);
   link.click();
   link.remove();
-
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  setStatus("Vanlig nedlasting startet. Lagringsvalgene styres av nettleseren.");
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+  setStatus("Nedlasting startet. Lagringsvalgene styres av nettleseren.");
 });
 
-$("restore").addEventListener("change", async event => {
+$("restore").addEventListener("change",async event => {
   const file = event.target.files[0];
   if (!file) return;
 
   try {
     const restored = JSON.parse(await file.text());
-
     if (!types.every(type => Array.isArray(restored[type]))) {
       throw new Error("Ugyldig sikkerhetskopi");
     }
-
     if (!confirm("Gjenoppretting erstatter dataene som finnes nå. Fortsette?")) {
       event.target.value = "";
       return;
@@ -744,17 +707,16 @@ $("restore").addEventListener("change", async event => {
       type,
       restored[type].map(item => ({...item,id:item.id || uid()}))
     ]));
-
     save();
     setStatus("Dataene er gjenopprettet.");
-  } catch {
+  } catch (error) {
     setStatus("Filen kunne ikke leses som en gyldig sikkerhetskopi.");
+    console.error(error);
   }
-
   event.target.value = "";
 });
 
-$("clear").addEventListener("click", () => {
+$("clear").addEventListener("click",() => {
   if (!confirm("Slette alle oppføringer fra denne nettleseren?")) return;
   data = emptyData();
   save();
@@ -762,9 +724,9 @@ $("clear").addEventListener("click", () => {
 });
 
 let resizeTimer;
-window.addEventListener("resize", () => {
+window.addEventListener("resize",() => {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(renderCharts, 120);
+  resizeTimer = setTimeout(renderCharts,120);
 });
 
 render();
