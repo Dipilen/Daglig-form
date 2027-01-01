@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#176b55">
   <title>Min helselogg</title>
+
   <style>
     * { box-sizing: border-box; }
+
     body {
       margin: 0 auto;
       padding: 18px 14px 36px;
@@ -15,9 +17,11 @@
       color: #18302b;
       font-family: system-ui, sans-serif;
     }
+
     h1 { margin: 4px 0; font-size: 1.65rem; }
-    h2 { font-size: 1.15rem; margin-top: 0; }
-    .intro { color: #53645e; margin: 0 0 18px; }
+    h2 { margin-top: 0; font-size: 1.15rem; }
+    .intro { margin: 0 0 18px; color: #53645e; }
+
     .tabs {
       position: sticky;
       top: 0;
@@ -27,19 +31,22 @@
       padding: 8px 0;
       background: #f3f7f5;
     }
+
     .tab {
       flex: 1;
       min-width: 0;
-      padding: 11px 6px;
+      padding: 11px 5px;
       border: 0;
       border-radius: 10px;
       background: #e1ebe6;
       color: #184b3d;
       font: inherit;
-      font-size: .88rem;
+      font-size: .85rem;
       cursor: pointer;
     }
+
     .tab.active { background: #176b55; color: white; }
+
     section.card {
       margin: 12px 0;
       padding: 17px;
@@ -47,11 +54,22 @@
       border-radius: 14px;
       background: white;
     }
+
     .panel { display: none; }
     .panel.active { display: block; }
-    label { display: block; margin: 13px 0 5px; font-weight: 600; }
+
+    label {
+      display: block;
+      margin: 13px 0 5px;
+      font-weight: 600;
+    }
+
     input, select, button { font: inherit; }
-    input[type="number"], input[type="date"], input[type="text"], select {
+
+    input[type="number"],
+    input[type="date"],
+    input[type="text"],
+    select {
       width: 100%;
       min-height: 44px;
       padding: 9px 10px;
@@ -60,13 +78,16 @@
       background: white;
       color: inherit;
     }
+
     .row { display: flex; gap: 10px; }
     .row > div { flex: 1; min-width: 0; }
+
     .checks {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }
+
     .check {
       display: flex;
       align-items: center;
@@ -76,9 +97,11 @@
       border-radius: 8px;
       background: #f3f7f5;
     }
+
     .check label { margin: 0; font-weight: 500; }
     .check input { width: 18px; height: 18px; }
-    button.action {
+
+    .action {
       width: 100%;
       min-height: 46px;
       margin-top: 15px;
@@ -90,7 +113,8 @@
       font-weight: 650;
       cursor: pointer;
     }
-    button.small {
+
+    .small {
       min-height: 44px;
       padding: 8px 12px;
       border: 0;
@@ -99,14 +123,19 @@
       color: #184b3d;
       cursor: pointer;
     }
+
     .add-row { display: flex; align-items: end; gap: 8px; }
     .add-row > div { flex: 1; min-width: 0; }
+
     .chart-wrap { width: 100%; overflow: hidden; }
     canvas { display: block; width: 100%; height: 230px; }
+
     .entry { padding: 12px 0; border-top: 1px solid #e5ece8; }
     .entry:first-child { border-top: 0; }
     .entry p { margin: 5px 0 0; line-height: 1.45; }
+
     .muted { color: #63736c; font-size: .9rem; }
+
     .delete {
       margin-top: 12px;
       padding: 9px 12px;
@@ -116,13 +145,15 @@
       color: #8b2d20;
       cursor: pointer;
     }
+
     @media (max-width: 380px) {
       body { padding: 12px 10px 28px; }
-      .tab { font-size: .8rem; }
+      .tab { font-size: .76rem; }
       section.card { padding: 14px; }
     }
   </style>
 </head>
+
 <body>
   <h1>Min helselogg</h1>
   <p class="intro">Registrer målinger og følg utviklingen over tid.</p>
@@ -130,7 +161,8 @@
   <div class="tabs" role="tablist" aria-label="Helsefaner">
     <button class="tab active" data-tab="bpPanel" role="tab">Blodtrykk</button>
     <button class="tab" data-tab="dayPanel" role="tab">Dagsform</button>
-    <button class="tab" data-tab="sleepPanel" role="tab">Søvnscore</button>
+    <button class="tab" data-tab="sleepPanel" role="tab">Søvn</button>
+    <button class="tab" data-tab="toiletPanel" role="tab">Doturer</button>
   </div>
 
   <label for="date">Dato for oppføringen</label>
@@ -140,6 +172,7 @@
     <div id="bpPanel" class="panel active">
       <section class="card">
         <h2>Blodtrykk</h2>
+
         <div class="row">
           <div>
             <label for="systolic">Overtrykk</label>
@@ -150,6 +183,7 @@
             <input id="diastolic" type="number" min="1" placeholder="f.eks. 80">
           </div>
         </div>
+
         <button class="action" id="saveBp">Lagre blodtrykk</button>
       </section>
 
@@ -163,6 +197,7 @@
     <div id="dayPanel" class="panel">
       <section class="card">
         <h2>Dagsform</h2>
+
         <label for="mood">Hvordan var dagen?</label>
         <select id="mood">
           <option value="">Velg dagsform</option>
@@ -171,7 +206,7 @@
           <option>Dårlig</option>
         </select>
 
-        <h2 style="margin-top:20px">Ting å registrere</h2>
+        <h2 style="margin-top:20px">Huk av det som passer</h2>
         <div id="dailyChecks" class="checks"></div>
 
         <div class="add-row">
@@ -189,10 +224,15 @@
     <div id="sleepPanel" class="panel">
       <section class="card">
         <h2>Søvn</h2>
-        <label for="sleepScore">Søvnscore (1–10)</label>
-        <input id="sleepScore" type="number" min="1" max="10" step="1" placeholder="Gi søvnen en score">
+
+        <label for="sleepScore">Søvnscore (1–100)</label>
+        <input id="sleepScore" type="number" min="1" max="100" step="1"
+               placeholder="Gi søvnen en score fra 1 til 100">
+
         <label for="sleepHours">Søvn (timer, valgfritt)</label>
-        <input id="sleepHours" type="number" min="0" max="24" step="0.25" placeholder="f.eks. 7,5">
+        <input id="sleepHours" type="number" min="0" max="24" step="0.25"
+               placeholder="f.eks. 7,5">
+
         <button class="action" id="saveSleep">Lagre søvn</button>
       </section>
 
@@ -203,6 +243,29 @@
       </section>
     </div>
 
+    <div id="toiletPanel" class="panel">
+      <section class="card">
+        <h2>Doturer</h2>
+
+        <label for="stool">Avføring</label>
+        <select id="stool">
+          <option value="">Velg …</option>
+          <option>Løs</option>
+          <option>Vanlig</option>
+          <option>Hard</option>
+        </select>
+
+        <label for="toiletCount">Hvor mange ganger på do i dag?</label>
+        <input id="toiletCount" type="number" min="0" step="1" placeholder="Antall">
+
+        <label for="toiletCause">Hva tror du det kan komme av?</label>
+        <input id="toiletCause" type="text" maxlength="200"
+               placeholder="Skriv et valgfritt notat">
+
+        <button class="action" id="saveToilet">Lagre doturer</button>
+      </section>
+    </div>
+
     <section class="card">
       <h2>Oppføringer</h2>
       <div id="entries"></div>
@@ -210,230 +273,384 @@
     </section>
   </main>
 
-<script>
-  const DEFAULT_ITEMS = ["Hodeverk", "Sunn mat", "Usunn mat", "Doturer"];
-  const read = (key, fallback) => {
-    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
-    catch { return fallback; }
-  };
+  <script>
+    const DEFAULT_ITEMS = [
+      "Hodeverk",
+      "Angst",
+      "Anspenthet",
+      "Sunn mat",
+      "Usunn mat"
+    ];
 
-  let items = read("healthItems", DEFAULT_ITEMS);
-  let entries = read("healthEntries", []);
+    function readStorage(key, fallback) {
+      try {
+        return JSON.parse(localStorage.getItem(key)) ?? fallback;
+      } catch {
+        return fallback;
+      }
+    }
 
-  const dateInput = document.querySelector("#date");
-  const today = () => new Date().toLocaleDateString("sv-SE");
-  dateInput.value = today();
+    let items = readStorage("healthItems", DEFAULT_ITEMS);
+    let entries = readStorage("healthEntries", []);
 
-  document.querySelectorAll(".tab").forEach(button => {
-    button.addEventListener("click", () => {
-      document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
-      document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
-      button.classList.add("active");
-      document.querySelector(`#${button.dataset.tab}`).classList.add("active");
-      drawCharts();
+    const dateInput = document.querySelector("#date");
+
+    function today() {
+      const now = new Date();
+      const localDate = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+      return localDate.toISOString().slice(0, 10);
+    }
+
+    dateInput.value = today();
+
+    document.querySelectorAll(".tab").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(panel => panel.classList.remove("active"));
+
+        button.classList.add("active");
+        document.querySelector(`#${button.dataset.tab}`).classList.add("active");
+        drawCharts();
+      });
     });
-  });
 
-  function store() {
-    localStorage.setItem("healthEntries", JSON.stringify(entries));
+    function saveEntries() {
+      localStorage.setItem("healthEntries", JSON.stringify(entries));
+      renderEntries();
+      drawCharts();
+    }
+
+    function getEntry(date) {
+      return entries.find(entry => entry.date === date) || {
+        date,
+        mood: "",
+        checked: [],
+        bp: null,
+        sleepScore: "",
+        sleepHours: "",
+        toilet: null
+      };
+    }
+
+    function addOrUpdate(date, changes) {
+      const existing = getEntry(date);
+      entries = entries.filter(entry => entry.date !== date);
+      entries.push({ ...existing, ...changes, date });
+      saveEntries();
+    }
+
+    function renderChecks() {
+      const box = document.querySelector("#dailyChecks");
+      box.replaceChildren();
+
+      items.forEach((item, index) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "check";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.id = `check-${index}`;
+        checkbox.value = item;
+
+        const label = document.createElement("label");
+        label.htmlFor = checkbox.id;
+        label.textContent = item;
+
+        wrapper.append(checkbox, label);
+        box.append(wrapper);
+      });
+    }
+
+    document.querySelector("#addItem").addEventListener("click", () => {
+      const field = document.querySelector("#newItem");
+      const value = field.value.trim();
+
+      if (!value) return;
+
+      if (!items.includes(value)) {
+        items.push(value);
+        localStorage.setItem("healthItems", JSON.stringify(items));
+        renderChecks();
+      }
+
+      field.value = "";
+    });
+
+    document.querySelector("#saveBp").addEventListener("click", () => {
+      const systolic = document.querySelector("#systolic").value;
+      const diastolic = document.querySelector("#diastolic").value;
+
+      if (!systolic || !diastolic) {
+        alert("Fyll inn både overtrykk og undertrykk.");
+        return;
+      }
+
+      addOrUpdate(dateInput.value, {
+        bp: {
+          sys: Number(systolic),
+          dia: Number(diastolic)
+        }
+      });
+
+      document.querySelector("#systolic").value = "";
+      document.querySelector("#diastolic").value = "";
+    });
+
+    document.querySelector("#saveDay").addEventListener("click", () => {
+      const checked = [...document.querySelectorAll("#dailyChecks input:checked")]
+        .map(input => input.value);
+
+      addOrUpdate(dateInput.value, {
+        mood: document.querySelector("#mood").value,
+        checked
+      });
+
+      document.querySelector("#mood").value = "";
+      document.querySelectorAll("#dailyChecks input")
+        .forEach(input => input.checked = false);
+    });
+
+    document.querySelector("#saveSleep").addEventListener("click", () => {
+      const score = document.querySelector("#sleepScore").value;
+      const hours = document.querySelector("#sleepHours").value;
+
+      if (!score) {
+        alert("Legg inn en søvnscore fra 1 til 100.");
+        return;
+      }
+
+      if (Number(score) < 1 || Number(score) > 100) {
+        alert("Søvnscore må være mellom 1 og 100.");
+        return;
+      }
+
+      addOrUpdate(dateInput.value, {
+        sleepScore: Number(score),
+        sleepHours: hours
+      });
+
+      document.querySelector("#sleepScore").value = "";
+      document.querySelector("#sleepHours").value = "";
+    });
+
+    document.querySelector("#saveToilet").addEventListener("click", () => {
+      const stool = document.querySelector("#stool").value;
+      const count = document.querySelector("#toiletCount").value;
+      const cause = document.querySelector("#toiletCause").value.trim();
+
+      if (!stool && count === "" && !cause) {
+        alert("Legg inn minst én opplysning.");
+        return;
+      }
+
+      addOrUpdate(dateInput.value, {
+        toilet: {
+          stool,
+          count: count === "" ? "" : Number(count),
+          cause
+        }
+      });
+
+      document.querySelector("#stool").value = "";
+      document.querySelector("#toiletCount").value = "";
+      document.querySelector("#toiletCause").value = "";
+    });
+
+    function renderEntries() {
+      const box = document.querySelector("#entries");
+      box.replaceChildren();
+
+      if (entries.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "Ingen oppføringer ennå.";
+        box.append(empty);
+        return;
+      }
+
+      [...entries]
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .forEach(entry => {
+          const wrapper = document.createElement("div");
+          wrapper.className = "entry";
+
+          const title = document.createElement("strong");
+          title.textContent = entry.date;
+
+          const details = [];
+
+          if (entry.bp) {
+            details.push(`Blodtrykk: ${entry.bp.sys}/${entry.bp.dia}`);
+          }
+
+          if (entry.mood) {
+            details.push(`Dagsform: ${entry.mood}`);
+          }
+
+          if (entry.checked?.length) {
+            details.push(`Huket av: ${entry.checked.join(", ")}`);
+          }
+
+          if (entry.sleepScore) {
+            details.push(`Søvnscore: ${entry.sleepScore}/100`);
+          }
+
+          if (entry.sleepHours) {
+            details.push(`${entry.sleepHours} timer søvn`);
+          }
+
+          if (entry.toilet) {
+            if (entry.toilet.stool) {
+              details.push(`Avføring: ${entry.toilet.stool.toLowerCase()}`);
+            }
+            if (entry.toilet.count !== "") {
+              details.push(`Doturer: ${entry.toilet.count}`);
+            }
+            if (entry.toilet.cause) {
+              details.push(`Eget notat: ${entry.toilet.cause}`);
+            }
+          }
+
+          const paragraph = document.createElement("p");
+          paragraph.textContent = details.join(" · ") || "Ingen detaljer registrert.";
+
+          wrapper.append(title, paragraph);
+          box.append(wrapper);
+        });
+    }
+
+    function drawLineChart(canvasId, series, minY, maxY, labels) {
+      const canvas = document.getElementById(canvasId);
+      const bounds = canvas.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1;
+      const width = bounds.width;
+      const height = 230;
+
+      canvas.width = Math.max(1, Math.floor(width * ratio));
+      canvas.height = Math.floor(height * ratio);
+
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      const pad = { left: 40, right: 12, top: 18, bottom: 35 };
+      const chartWidth = width - pad.left - pad.right;
+      const chartHeight = height - pad.top - pad.bottom;
+
+      ctx.font = "12px system-ui";
+      ctx.fillStyle = "#63736c";
+      ctx.strokeStyle = "#e3ebe7";
+      ctx.lineWidth = 1;
+
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + chartHeight * i / 4;
+        const value = maxY - (maxY - minY) * i / 4;
+
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(width - pad.right, y);
+        ctx.stroke();
+        ctx.fillText(String(Math.round(value)), 3, y + 4);
+      }
+
+      if (labels.length === 0) {
+        ctx.fillText("Legg inn målinger for å se grafen.", pad.left, height / 2);
+        return;
+      }
+
+      const xAt = index => pad.left +
+        (labels.length === 1 ? chartWidth / 2 : chartWidth * index / (labels.length - 1));
+
+      labels.forEach((label, index) => {
+        const showLabel =
+          labels.length <= 6 ||
+          index === 0 ||
+          index === labels.length - 1 ||
+          index % Math.ceil(labels.length / 5) === 0;
+
+        if (showLabel) {
+          ctx.fillText(label.slice(5), Math.max(pad.left, xAt(index) - 18), height - 10);
+        }
+      });
+
+      series.forEach(line => {
+        ctx.strokeStyle = line.color;
+        ctx.fillStyle = line.color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+
+        line.values.forEach((value, index) => {
+          if (value == null) return;
+
+          const x = xAt(index);
+          const y = pad.top + ((maxY - value) / (maxY - minY)) * chartHeight;
+
+          if (index === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+
+        ctx.stroke();
+
+        line.values.forEach((value, index) => {
+          if (value == null) return;
+
+          const x = xAt(index);
+          const y = pad.top + ((maxY - value) / (maxY - minY)) * chartHeight;
+
+          ctx.beginPath();
+          ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      });
+    }
+
+    function drawCharts() {
+      const ordered = [...entries].sort((a, b) => a.date.localeCompare(b.date));
+      const bpEntries = ordered.filter(entry => entry.bp);
+
+      drawLineChart(
+        "bpChart",
+        [
+          { values: bpEntries.map(entry => entry.bp.sys), color: "#176b55" },
+          { values: bpEntries.map(entry => entry.bp.dia), color: "#e07a42" }
+        ],
+        40,
+        200,
+        bpEntries.map(entry => entry.date)
+      );
+
+      const sleepEntries = ordered.filter(entry => entry.sleepScore);
+
+      drawLineChart(
+        "sleepChart",
+        [
+          { values: sleepEntries.map(entry => entry.sleepScore), color: "#5265b4" }
+        ],
+        1,
+        100,
+        sleepEntries.map(entry => entry.date)
+      );
+
+      const scores = sleepEntries.map(entry => Number(entry.sleepScore));
+      const stats = document.querySelector("#sleepStats");
+
+      stats.textContent = scores.length
+        ? `Gjennomsnitt: ${(scores.reduce((sum, score) => sum + score, 0) / scores.length).toFixed(1)} av 100 · ${scores.length} registreringer`
+        : "Statistikk vises når du har lagt inn søvnscore.";
+    }
+
+    document.querySelector("#clearAll").addEventListener("click", () => {
+      if (!confirm("Slette alle oppføringer fra denne nettleseren?")) return;
+
+      entries = [];
+      saveEntries();
+    });
+
+    renderChecks();
     renderEntries();
     drawCharts();
-  }
 
-  function renderChecks() {
-    const box = document.querySelector("#dailyChecks");
-    box.replaceChildren();
-    items.forEach((item, i) => {
-      const div = document.createElement("div");
-      div.className = "check";
-      const input = document.createElement("input");
-      input.type = "checkbox";
-      input.id = `check-${i}`;
-      input.value = item;
-      const label = document.createElement("label");
-      label.htmlFor = input.id;
-      label.textContent = item;
-      div.append(input, label);
-      box.append(div);
-    });
-  }
-
-  function getEntry(date) {
-    return entries.find(entry => entry.date === date) ||
-      { date, mood: "", checked: [], bp: null, sleepScore: "", sleepHours: "" };
-  }
-
-  function addOrUpdate(date, changes) {
-    const old = getEntry(date);
-    entries = entries.filter(entry => entry.date !== date);
-    entries.push({ ...old, ...changes, date });
-    store();
-  }
-
-  document.querySelector("#addItem").addEventListener("click", () => {
-    const field = document.querySelector("#newItem");
-    const value = field.value.trim();
-    if (!value) return;
-    if (!items.includes(value)) {
-      items.push(value);
-      localStorage.setItem("healthItems", JSON.stringify(items));
-      renderChecks();
-    }
-    field.value = "";
-  });
-
-  document.querySelector("#saveBp").addEventListener("click", () => {
-    const sys = document.querySelector("#systolic").value;
-    const dia = document.querySelector("#diastolic").value;
-    if (!sys || !dia) return alert("Fyll inn både overtrykk og undertrykk.");
-    addOrUpdate(dateInput.value, { bp: { sys: Number(sys), dia: Number(dia) } });
-    document.querySelector("#systolic").value = "";
-    document.querySelector("#diastolic").value = "";
-  });
-
-  document.querySelector("#saveDay").addEventListener("click", () => {
-    const checked = [...document.querySelectorAll("#dailyChecks input:checked")]
-      .map(input => input.value);
-    addOrUpdate(dateInput.value, {
-      mood: document.querySelector("#mood").value,
-      checked
-    });
-    document.querySelector("#mood").value = "";
-    document.querySelectorAll("#dailyChecks input").forEach(input => input.checked = false);
-  });
-
-  document.querySelector("#saveSleep").addEventListener("click", () => {
-    const scoreField = document.querySelector("#sleepScore");
-    const score = scoreField.value;
-    if (score && (Number(score) < 1 || Number(score) > 10))
-      return alert("Søvnscore må være mellom 1 og 10.");
-    if (!score) return alert("Legg inn en søvnscore fra 1 til 10.");
-    addOrUpdate(dateInput.value, {
-      sleepScore: Number(score),
-      sleepHours: document.querySelector("#sleepHours").value
-    });
-    scoreField.value = "";
-    document.querySelector("#sleepHours").value = "";
-  });
-
-  function renderEntries() {
-    const box = document.querySelector("#entries");
-    box.replaceChildren();
-    if (!entries.length) {
-      const p = document.createElement("p");
-      p.className = "muted";
-      p.textContent = "Ingen oppføringer ennå.";
-      box.append(p);
-      return;
-    }
-    [...entries].sort((a, b) => b.date.localeCompare(a.date)).forEach(entry => {
-      const div = document.createElement("div");
-      div.className = "entry";
-      const title = document.createElement("strong");
-      title.textContent = entry.date;
-      const p = document.createElement("p");
-      const details = [];
-      if (entry.bp) details.push(`Blodtrykk ${entry.bp.sys}/${entry.bp.dia}`);
-      if (entry.mood) details.push(`Dagsform: ${entry.mood}`);
-      if (entry.checked?.length) details.push(entry.checked.join(", "));
-      if (entry.sleepScore) details.push(`Søvnscore: ${entry.sleepScore}/10`);
-      if (entry.sleepHours) details.push(`${entry.sleepHours} timer søvn`);
-      p.textContent = details.join(" · ") || "Ingen detaljer registrert";
-      div.append(title, p);
-      box.append(div);
-    });
-  }
-
-  function drawLineChart(canvasId, series, minY, maxY, labels) {
-    const canvas = document.getElementById(canvasId);
-    const rect = canvas.getBoundingClientRect();
-    const ratio = window.devicePixelRatio || 1;
-    canvas.width = rect.width * ratio;
-    canvas.height = 230 * ratio;
-    const ctx = canvas.getContext("2d");
-    ctx.scale(ratio, ratio);
-
-    const width = rect.width, height = 230;
-    const pad = { left: 38, right: 12, top: 18, bottom: 34 };
-    const chartW = width - pad.left - pad.right;
-    const chartH = height - pad.top - pad.bottom;
-
-    ctx.clearRect(0, 0, width, height);
-    ctx.font = "12px system-ui";
-    ctx.fillStyle = "#63736c";
-    ctx.strokeStyle = "#e3ebe7";
-    ctx.lineWidth = 1;
-
-    for (let i = 0; i <= 4; i++) {
-      const y = pad.top + chartH * i / 4;
-      const val = maxY - (maxY - minY) * i / 4;
-      ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(width - pad.right, y); ctx.stroke();
-      ctx.fillText(String(Math.round(val)), 2, y + 4);
-    }
-
-    const count = labels.length;
-    if (!count) {
-      ctx.fillText("Legg inn målinger for å se grafen.", pad.left, height / 2);
-      return;
-    }
-
-    const xAt = i => pad.left + (count === 1 ? chartW / 2 : chartW * i / (count - 1));
-    labels.forEach((label, i) => {
-      if (count <= 6 || i === 0 || i === count - 1 || i % Math.ceil(count / 5) === 0) {
-        ctx.fillText(label.slice(5), Math.max(pad.left, xAt(i) - 18), height - 10);
-      }
-    });
-
-    series.forEach(line => {
-      ctx.strokeStyle = line.color;
-      ctx.fillStyle = line.color;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      line.values.forEach((value, i) => {
-        if (value == null) return;
-        const x = xAt(i);
-        const y = pad.top + (maxY - value) / (maxY - minY) * chartH;
-        if (i === 0 || line.values.slice(0, i).every(v => v == null)) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-      line.values.forEach((value, i) => {
-        if (value == null) return;
-        const x = xAt(i), y = pad.top + (maxY - value) / (maxY - minY) * chartH;
-        ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill();
-      });
-    });
-  }
-
-  function drawCharts() {
-    const ordered = [...entries].sort((a, b) => a.date.localeCompare(b.date));
-    const bpEntries = ordered.filter(e => e.bp);
-    drawLineChart("bpChart", [
-      { values: bpEntries.map(e => e.bp.sys), color: "#176b55" },
-      { values: bpEntries.map(e => e.bp.dia), color: "#e07a42" }
-    ], 40, 200, bpEntries.map(e => e.date));
-
-    const sleepEntries = ordered.filter(e => e.sleepScore);
-    drawLineChart("sleepChart", [
-      { values: sleepEntries.map(e => e.sleepScore), color: "#5265b4" }
-    ], 1, 10, sleepEntries.map(e => e.date));
-
-    const scores = sleepEntries.map(e => Number(e.sleepScore));
-    document.querySelector("#sleepStats").textContent = scores.length
-      ? `Gjennomsnitt: ${(scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1)} av 10 · ${scores.length} registreringer`
-      : "Statistikk vises når du har lagt inn søvnscore.";
-  }
-
-  document.querySelector("#clearAll").addEventListener("click", () => {
-    if (!confirm("Slette alle oppføringer fra denne nettleseren?")) return;
-    entries = [];
-    store();
-  });
-
-  renderChecks();
-  renderEntries();
-  drawCharts();
-  window.addEventListener("resize", drawCharts);
-</script>
+    window.addEventListener("resize", drawCharts);
+  </script>
 </body>
 </html>
