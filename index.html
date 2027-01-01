@@ -2,503 +2,249 @@
 <html lang="no">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Helseoversikt</title>
 <style>
-  :root {
-    color-scheme: light;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --ink: #202b36;
-    --muted: #637383;
-    --line: #d8e0e7;
-    --blue: #2463a0;
-    --pale: #f4f7fa;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; color: var(--ink); background: #f2f5f8; }
-  header { background: #173c5c; color: white; padding: 18px 20px; }
-  header h1 { margin: 0; font-size: 1.35rem; }
-  main { max-width: 1100px; margin: 18px auto; padding: 0 14px 20px; }
-  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
-  button, .file-label {
-    border: 1px solid #b9c7d3; border-radius: 8px; padding: 9px 12px;
-    background: white; color: var(--ink); font: inherit; cursor: pointer;
-  }
-  button:hover, .file-label:hover { background: #edf3f8; }
-  button:focus-visible, input:focus-visible, textarea:focus-visible, .file-label:focus-within {
-    outline: 3px solid #84b9eb; outline-offset: 2px;
-  }
-  .tab-button { font-weight: 700; min-width: 0; }
-  .tab-button.active, .choice.active, .period-button.active, .filter-button.active {
-    background: var(--blue); color: white; border-color: var(--blue);
-  }
-  .panel { display: none; background: white; border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
-  .panel.active { display: block; }
-  h2 { margin: 0 0 12px; font-size: 1.15rem; }
-  h3 { margin: 18px 0 8px; font-size: 1rem; }
-  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; align-items: end; }
-  label { display: block; font-weight: 650; margin-bottom: 5px; }
-  input[type="number"], input[type="date"], input[type="text"], textarea {
-    width: 100%; border: 1px solid #b9c7d3; border-radius: 7px; padding: 9px;
-    font: inherit; background: white; color: var(--ink);
-  }
-  textarea { min-height: 68px; resize: vertical; }
-  .choices { display: flex; flex-wrap: wrap; gap: 7px; }
-  .choice { padding: 7px 10px; }
-  .field { margin: 10px 0; }
-  .primary { background: #176b4b; color: white; border-color: #176b4b; font-weight: 700; }
-  .primary:hover { background: #12563c; }
-  .status { min-height: 1.4em; color: #176b4b; margin: 8px 0 0; }
-  .filters, .periods { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
-  .entry-list { display: grid; gap: 8px; }
-  .entry { border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: #fbfcfd; }
-  .entry strong { display: block; margin-bottom: 3px; }
-  .entry small { color: var(--muted); }
-  .entry-actions { float: right; }
-  .delete-button { padding: 4px 8px; color: #9b2c2c; }
-  .chart-wrap { position: relative; width: 100%; height: 280px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-  canvas { width: 100%; height: 100%; display: block; }
-  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: .9rem; margin: 8px 0; }
-  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
-  .empty { color: var(--muted); padding: 10px 0; }
-  .tools { margin-top: 18px; padding: 14px; background: white; border: 1px solid var(--line); border-radius: 12px; }
-  .tools-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .danger { color: #a22727; border-color: #d5a3a3; }
-  .file-label { display: inline-block; }
-  #restoreFile { display: none; }
-  footer { color: var(--muted); font-size: .85rem; margin-top: 10px; }
-  @media (max-width: 520px) {
-    header { padding: 14px; }
-    main { padding: 0 9px 16px; margin-top: 10px; }
-    .tabs { gap: 5px; }
-    .tab-button { padding: 8px 3px; font-size: .78rem; }
-    .panel { padding: 12px; }
-    .chart-wrap { height: 230px; }
-  }
+:root{font-family:system-ui,sans-serif;color:#202b36;background:#f2f5f8}
+*{box-sizing:border-box}body{margin:0}header{background:#173c5c;color:white;padding:16px 20px}
+h1{font-size:1.3rem;margin:0}main{max-width:1050px;margin:16px auto;padding:0 12px 24px}
+button,.filelabel{font:inherit;border:1px solid #b9c7d3;border-radius:8px;background:white;color:inherit;padding:8px 11px;cursor:pointer}
+button:hover,.filelabel:hover{background:#edf3f8}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
+.tab.active,.choice.active,.period.active,.filter.active{background:#2463a0;color:white;border-color:#2463a0}
+.tab{font-weight:700}.panel,.tools{display:none;background:white;border:1px solid #d8e0e7;border-radius:12px;padding:15px}
+.panel.active{display:block}.tools{display:block;margin-top:16px}
+h2{font-size:1.12rem;margin:0 0 12px}h3{font-size:1rem;margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:11px;align-items:end}
+label{font-weight:650;display:block;margin-bottom:5px}
+input,textarea{font:inherit;width:100%;padding:8px;border:1px solid #b9c7d3;border-radius:7px}
+.choices,.filters,.periods,.toolsrow{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.choice{padding:6px 10px}.field{margin:10px 0}.primary{background:#176b4b;color:white;border-color:#176b4b}
+.entries{display:grid;gap:7px;margin:9px 0}.entry{padding:9px;border:1px solid #d8e0e7;border-radius:8px;background:#fbfcfd}
+.entry strong{display:block}.entry small,.muted,footer{color:#637383}.delete{float:right;padding:3px 8px;color:#9b2c2c}
+.showmore{display:block;margin:8px 0}.chart{height:260px;border:1px solid #d8e0e7;border-radius:8px}
+canvas{width:100%;height:100%;display:block}.legend{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.status{min-height:1.3em;color:#176b4b}#restore{display:none}.filelabel{display:inline-block}
+.danger{color:#a22727;border-color:#d5a3a3}footer{font-size:.85rem;margin-top:10px}
+@media(max-width:520px){main{padding:0 8px 18px}.tab{font-size:.76rem;padding:8px 3px}.panel,.tools{padding:11px}.chart{height:220px}}
 </style>
 </head>
 <body>
 <header><h1>Helseoversikt</h1></header>
 <main>
-  <nav class="tabs" aria-label="Kategorier">
-    <button class="tab-button active" data-tab="bp">Blodtrykk</button>
-    <button class="tab-button" data-tab="daily">Dagsform</button>
-    <button class="tab-button" data-tab="sleep">Søvn</button>
-    <button class="tab-button" data-tab="toilet">Toalett</button>
-  </nav>
+<nav class="tabs" aria-label="Kategorier">
+<button class="tab active" data-tab="bp">Blodtrykk</button>
+<button class="tab" data-tab="daily">Dagsform</button>
+<button class="tab" data-tab="sleep">Søvn</button>
+<button class="tab" data-tab="toilet">Toalett</button>
+</nav>
 
-  <section class="panel active" id="panel-bp">
-    <h2>Blodtrykk</h2>
-    <form id="bpForm">
-      <div class="form-grid">
-        <div><label for="bpDate">Dato</label><input id="bpDate" type="date" required></div>
-        <div><label for="systolic">Systolisk</label><input id="systolic" type="number" min="1" max="300" required></div>
-        <div><label for="diastolic">Diastolisk</label><input id="diastolic" type="number" min="1" max="200" required></div>
-        <button class="primary" type="submit">Lagre måling</button>
-      </div>
-    </form>
-    <div class="filters" data-filter="bp"></div>
-    <div class="entry-list" id="bpEntries"></div>
-    <button class="show-more" data-list="bp" hidden>Vis flere</button>
-    <h3>Graf</h3>
-    <div class="periods" data-period="bp"></div>
-    <div class="chart-wrap"><canvas id="bpChart" aria-label="Blodtrykksgraf"></canvas></div>
-  </section>
+<section class="panel active" id="panel-bp">
+<h2>Blodtrykk</h2>
+<form id="bpForm"><div class="grid">
+<div><label>Dato</label><input id="bpDate" type="date" required></div>
+<div><label>Systolisk</label><input id="sys" type="number" min="1" max="300" required></div>
+<div><label>Diastolisk</label><input id="dia" type="number" min="1" max="200" required></div>
+<button class="primary">Lagre måling</button></div></form>
+<div class="filters" data-filter="bp"></div><div class="entries" id="bpEntries"></div><button class="showmore" data-more="bp">+ Vis flere</button>
+<h3>Graf</h3><div class="periods" data-period="bp"></div><div class="chart"><canvas id="bpChart"></canvas></div>
+<div class="legend"><span><i class="dot" style="background:#c0392b"></i>Systolisk</span><span><i class="dot" style="background:#2463a0"></i>Diastolisk</span></div>
+</section>
 
-  <section class="panel" id="panel-daily">
-    <h2>Dagsform</h2>
-    <form id="dailyForm">
-      <div class="form-grid">
-        <div><label for="dailyDate">Dato</label><input id="dailyDate" type="date" required></div>
-        <div><label>Vurdering (1–5)</label><div class="choices" id="ratingChoices"></div></div>
-      </div>
-      <div class="field">
-        <label>Årsaker (velg flere)</label>
-        <div class="choices" id="reasonChoices"></div>
-      </div>
-      <div class="field"><label for="dailyOther">Annet</label><input id="dailyOther" type="text" maxlength="200" placeholder="Valgfri kommentar"></div>
-      <button class="primary" type="submit">Lagre dagsform</button>
-    </form>
-    <div class="filters" data-filter="daily"></div>
-    <div class="entry-list" id="dailyEntries"></div>
-    <button class="show-more" data-list="daily" hidden>Vis flere</button>
-    <h3>Gjennomsnittlig vurdering</h3>
-    <div class="periods" data-period="daily"></div>
-    <div class="chart-wrap"><canvas id="dailyChart" aria-label="Graf over dagsform"></canvas></div>
-    <h3>Årsaker totalt</h3>
-    <div class="chart-wrap"><canvas id="reasonChart" aria-label="Graf over årsaker"></canvas></div>
-  </section>
+<section class="panel" id="panel-daily">
+<h2>Dagsform</h2>
+<form id="dailyForm">
+<div class="grid"><div><label>Dato</label><input id="dailyDate" type="date" required></div>
+<div><label>Vurdering (1–5)</label><div class="choices" id="ratings"></div></div></div>
+<div class="field"><label>Årsaker (velg flere)</label><div class="choices" id="reasons"></div></div>
+<div class="field"><label for="other">Annet</label><input id="other" maxlength="200"></div>
+<button class="primary">Lagre dagsform</button></form>
+<div class="filters" data-filter="daily"></div><div class="entries" id="dailyEntries"></div><button class="showmore" data-more="daily">+ Vis flere</button>
+<h3>Gjennomsnittlig vurdering</h3><div class="periods" data-period="daily"></div><div class="chart"><canvas id="dailyChart"></canvas></div>
+<h3>Årsaker totalt</h3><div class="chart"><canvas id="reasonChart"></canvas></div>
+</section>
 
-  <section class="panel" id="panel-sleep">
-    <h2>Søvn</h2>
-    <form id="sleepForm">
-      <div class="form-grid">
-        <div><label for="sleepDate">Dato</label><input id="sleepDate" type="date" required></div>
-        <div><label for="sleepScore">Søvnscore (1–100)</label><input id="sleepScore" type="number" min="1" max="100" required></div>
-        <div><label for="sleepHours">Timer</label><input id="sleepHours" type="number" min="0" max="24" step="0.1" required></div>
-        <button class="primary" type="submit">Lagre søvn</button>
-      </div>
-    </form>
-    <div class="filters" data-filter="sleep"></div>
-    <div class="entry-list" id="sleepEntries"></div>
-    <button class="show-more" data-list="sleep" hidden>Vis flere</button>
-    <h3>Graf</h3>
-    <div class="periods" data-period="sleep"></div>
-    <div class="chart-wrap"><canvas id="sleepChart" aria-label="Søvnscore og timer"></canvas></div>
-    <div class="legend"><span><i class="dot" style="background:#2463a0"></i>Score</span><span><i class="dot" style="background:#e67e22"></i>Timer</span></div>
-  </section>
+<section class="panel" id="panel-sleep">
+<h2>Søvn</h2>
+<form id="sleepForm"><div class="grid">
+<div><label>Dato</label><input id="sleepDate" type="date" required></div>
+<div><label>Søvnscore (1–100)</label><input id="score" type="number" min="1" max="100" required></div>
+<div><label>Timer</label><input id="hours" type="number" min="0" max="24" step=".1" required></div>
+<button class="primary">Lagre søvn</button></div></form>
+<div class="filters" data-filter="sleep"></div><div class="entries" id="sleepEntries"></div><button class="showmore" data-more="sleep">+ Vis flere</button>
+<h3>Graf</h3><div class="periods" data-period="sleep"></div><div class="chart"><canvas id="sleepChart"></canvas></div>
+<div class="legend"><span><i class="dot" style="background:#2463a0"></i>Score</span><span><i class="dot" style="background:#e67e22"></i>Timer</span></div>
+</section>
 
-  <section class="panel" id="panel-toilet">
-    <h2>Toalettbesøk</h2>
-    <form id="toiletForm">
-      <div class="form-grid">
-        <div><label for="toiletDate">Dato</label><input id="toiletDate" type="date" required></div>
-        <div><label>Avføringstype</label><div class="choices" id="stoolChoices"></div></div>
-        <div><label>Antall</label><div class="choices" id="countChoices"></div></div>
-        <div><label>Årsak</label><div class="choices" id="causeChoices"></div></div>
-      </div>
-      <div class="field"><label for="toiletComment">Kommentar</label><input id="toiletComment" type="text" maxlength="300"></div>
-      <button class="primary" type="submit">Lagre besøk</button>
-    </form>
-    <div class="filters" data-filter="toilet"></div>
-    <div class="entry-list" id="toiletEntries"></div>
-    <button class="show-more" data-list="toilet" hidden>Vis flere</button>
-    <h3>Antall besøk etter periode</h3>
-    <div class="periods" data-period="toilet"></div>
-    <div class="chart-wrap"><canvas id="toiletChart" aria-label="Toalettbesøk fordelt på type"></canvas></div>
-    <div class="legend" id="toiletLegend"></div>
-  </section>
+<section class="panel" id="panel-toilet">
+<h2>Toalettbesøk</h2>
+<form id="toiletForm">
+<div class="grid"><div><label>Dato</label><input id="toiletDate" type="date" required></div>
+<div><label>Avføringstype</label><div class="choices" id="stools"></div></div>
+<div><label>Antall</label><div class="choices" id="counts"></div></div>
+<div><label>Årsak</label><div class="choices" id="causes"></div></div></div>
+<div class="field"><label for="comment">Kommentar</label><input id="comment" maxlength="300"></div>
+<button class="primary">Lagre besøk</button></form>
+<div class="filters" data-filter="toilet"></div><div class="entries" id="toiletEntries"></div><button class="showmore" data-more="toilet">+ Vis flere</button>
+<h3>Totalt antall etter periode</h3><div class="periods" data-period="toilet"></div><div class="chart"><canvas id="toiletChart"></canvas></div><div class="legend" id="toiletLegend"></div>
+</section>
 
-  <div class="tools">
-    <h2>Sikkerhetskopi</h2>
-    <div class="tools-row">
-      <button id="backupButton">Last ned JSON-sikkerhetskopi</button>
-      <label class="file-label" for="restoreFile">Gjenopprett fra JSON</label>
-      <input id="restoreFile" type="file" accept=".json,application/json">
-      <button id="clearButton" class="danger">Slett alle data</button>
-    </div>
-    <p id="status" class="status" role="status"></p>
-    <footer>Dataene lagres i denne nettleseren. Eksporter en sikkerhetskopi før du sletter nettleserdata eller bytter enhet.</footer>
-  </div>
+<section class="tools">
+<h2>Sikkerhetskopi</h2><div class="toolsrow">
+<button id="backup">Lagre JSON-sikkerhetskopi som…</button>
+<label class="filelabel" for="restore">Gjenopprett fra JSON</label><input id="restore" type="file" accept=".json,application/json">
+<button id="clear" class="danger">Slett alle data</button></div>
+<div id="status" class="status" role="status"></div>
+<footer>Data lagres i denne nettleseren. Sikkerhetskopier før du bytter enhet eller sletter nettleserdata.</footer>
+</section>
 </main>
 
 <script>
 (() => {
-  "use strict";
+"use strict";
+const KEY="helseoversikt_data_v2";
+const types=["bp","daily","sleep","toilet"];
+const colors={"Diaré":"#c0392b","Løs":"#e67e22","Vanlig":"#27865b","Hard":"#5265b4"};
+const reasonOptions=["Søvn","Smerter","Stress","Sykdom","Aktivitet","Mat","Annet","Lite energi"];
+let data=readData();
+const s={tab:"bp",filter:{bp:"Alle",daily:"Alle",sleep:"Alle",toilet:"Alle"},
+period:{bp:"daily",daily:"weekly",sleep:"daily",toilet:"daily"},
+shown:{bp:5,daily:5,sleep:5,toilet:5},rating:null,reasons:[],stool:null,count:null,cause:null};
 
-  const KEY = "helseoversikt_data_v1";
-  const stoolColors = {
-    "Diaré": "#c0392b", "Løs": "#e67e22", "Vanlig": "#27865b", "Hard": "#5265b4"
-  };
-  const reasons = ["Søvn", "Smerter", "Stress", "Sykdom", "Aktivitet", "Mat", "Annet"];
-  let data = loadData();
-  const state = {
-    activeTab: "bp",
-    filters: { bp: "Alle", daily: "Alle", sleep: "Alle", toilet: "Alle" },
-    periods: { bp: "daily", daily: "weekly", sleep: "daily", toilet: "daily" },
-    shown: { bp: 10, daily: 10, sleep: 10, toilet: 10 },
-    choices: { rating: null, reasons: [], stool: null, count: null, cause: null }
-  };
+function readData(){try{const d=JSON.parse(localStorage.getItem(KEY)||"{}");return Object.fromEntries(types.map(k=>[k,Array.isArray(d[k])?d[k]:[]]));}catch{return Object.fromEntries(types.map(k=>[k,[]]));}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render();}
+function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+document.querySelectorAll('input[type="date"]').forEach(x=>x.value=today());
+function status(t){document.getElementById("status").textContent=t;}
+function uid(){return crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random()}`;}
 
-  function loadData() {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(KEY) || "{}");
-      return {
-        bp: Array.isArray(parsed.bp) ? parsed.bp : [],
-        daily: Array.isArray(parsed.daily) ? parsed.daily : [],
-        sleep: Array.isArray(parsed.sleep) ? parsed.sleep : [],
-        toilet: Array.isArray(parsed.toilet) ? parsed.toilet : []
-      };
-    } catch { return { bp: [], daily: [], sleep: [], toilet: [] }; }
-  }
-  function save() {
-    localStorage.setItem(KEY, JSON.stringify(data));
-    renderAll();
-  }
-  function today() {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-  }
-  document.querySelectorAll('input[type="date"]').forEach(x => x.value = today());
+function buttons(id,values,key,multi=false){
+ const root=document.getElementById(id);
+ values.forEach(value=>{const b=document.createElement("button");b.type="button";b.className="choice";b.textContent=value;
+ b.onclick=()=>{if(multi){const set=new Set(s[key]);set.has(value)?set.delete(value):set.add(value);s[key]=[...set];b.classList.toggle("active",set.has(value));}
+ else{s[key]=value;root.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));}};
+ root.appendChild(b);});
+}
+buttons("ratings",[1,2,3,4,5],"rating");
+buttons("reasons",reasonOptions,"reasons",true);
+buttons("stools",Object.keys(colors),"stool");
+buttons("counts",Array.from({length:11},(_,i)=>i),"count");
+buttons("causes",["Nerver","Mat","Drikke","Ukjent"],"cause");
 
-  function makeChoices(containerId, values, key, multi = false) {
-    const el = document.getElementById(containerId);
-    values.forEach(value => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "choice"; b.textContent = value;
-      b.addEventListener("click", () => {
-        if (multi) {
-          const s = new Set(state.choices[key]);
-          s.has(value) ? s.delete(value) : s.add(value);
-          state.choices[key] = [...s];
-          b.classList.toggle("active", s.has(value));
-        } else {
-          state.choices[key] = value;
-          el.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
-        }
-      });
-      el.appendChild(b);
-    });
-  }
-  makeChoices("ratingChoices", [1,2,3,4,5], "rating");
-  makeChoices("reasonChoices", reasons, "reasons", true);
-  makeChoices("stoolChoices", Object.keys(stoolColors), "stool");
-  makeChoices("countChoices", Array.from({length:11}, (_,i)=>i), "count");
-  makeChoices("causeChoices", ["Nerver","Mat","Drikke","Ukjent"], "cause");
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+ s.tab=b.dataset.tab;
+ document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));
+ document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id==="panel-"+s.tab));
+ render();
+});
 
-  document.querySelectorAll(".tab-button").forEach(btn => btn.addEventListener("click", () => {
-    state.activeTab = btn.dataset.tab;
-    document.querySelectorAll(".tab-button").forEach(x => x.classList.toggle("active", x === btn));
-    document.querySelectorAll(".panel").forEach(x => x.classList.toggle("active", x.id === `panel-${state.activeTab}`));
-    renderAll();
-  }));
+function form(id,type,build){
+ document.getElementById(id).onsubmit=e=>{
+ e.preventDefault();const item=build();if(!item)return;
+ item.id=uid();data[type].push(item);s.shown[type]=5;save();e.target.reset();
+ e.target.querySelectorAll(".choice").forEach(x=>x.classList.remove("active"));
+ const dateInput=e.target.querySelector('input[type="date"]');if(dateInput)dateInput.value=today();
+ if(type==="daily"){s.rating=null;s.reasons=[];}
+ if(type==="toilet"){s.stool=s.count=s.cause=null;}
+ status("Oppføringen er lagret.");
+ };
+}
+form("bpForm","bp",()=>({date:bpDate.value,systolic:+sys.value,diastolic:+dia.value}));
+form("dailyForm","daily",()=>{if(!s.rating){status("Velg vurdering fra 1 til 5.");return null;}
+return{date:dailyDate.value,rating:+s.rating,reasons:[...s.reasons],other:other.value.trim()};});
+form("sleepForm","sleep",()=>({date:sleepDate.value,score:+score.value,hours:+hours.value}));
+form("toiletForm","toilet",()=>{if(!s.stool||s.count===null||!s.cause){status("Velg type, antall og årsak.");return null;}
+return{date:toiletDate.value,stool:s.stool,count:+s.count,cause:s.cause,comment:comment.value.trim()};});
 
-  function addForm(id, type, build) {
-    document.getElementById(id).addEventListener("submit", e => {
-      e.preventDefault();
-      const item = build();
-      if (!item) return;
-      item.id = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
-      data[type].push(item);
-      save();
-      e.target.reset();
-      e.target.querySelectorAll(".choice").forEach(x => x.classList.remove("active"));
-      if (type === "bp") document.getElementById("bpDate").value = today();
-      if (type === "daily") document.getElementById("dailyDate").value = today();
-      if (type === "sleep") document.getElementById("sleepDate").value = today();
-      if (type === "toilet") document.getElementById("toiletDate").value = today();
-      if (type === "daily") { state.choices.rating = null; state.choices.reasons = []; }
-      if (type === "toilet") { state.choices.stool = state.choices.count = state.choices.cause = null; }
-      setStatus("Oppføringen er lagret.");
-    });
-  }
-  addForm("bpForm", "bp", () => ({
-    date: document.getElementById("bpDate").value,
-    systolic: Number(document.getElementById("systolic").value),
-    diastolic: Number(document.getElementById("diastolic").value)
-  }));
-  addForm("dailyForm", "daily", () => {
-    if (!state.choices.rating) { setStatus("Velg en vurdering fra 1 til 5."); return null; }
-    return { date: document.getElementById("dailyDate").value, rating: Number(state.choices.rating),
-      reasons: [...state.choices.reasons], other: document.getElementById("dailyOther").value.trim() };
-  });
-  addForm("sleepForm", "sleep", () => ({
-    date: document.getElementById("sleepDate").value,
-    score: Number(document.getElementById("sleepScore").value),
-    hours: Number(document.getElementById("sleepHours").value)
-  }));
-  addForm("toiletForm", "toilet", () => {
-    if (!state.choices.stool || state.choices.count === null || !state.choices.cause) {
-      setStatus("Velg avføringstype, antall og årsak."); return null;
-    }
-    return { date: document.getElementById("toiletDate").value, stool: state.choices.stool,
-      count: Number(state.choices.count), cause: state.choices.cause,
-      comment: document.getElementById("toiletComment").value.trim() };
-  });
+const periods={bp:["daily","monthly","yearly"],daily:["weekly","monthly","yearly"],sleep:["daily","monthly","yearly"],toilet:["daily","monthly","yearly"]};
+const pnames={daily:"Daglig",weekly:"Ukentlig",monthly:"Månedlig",yearly:"Årlig"};
+document.querySelectorAll("[data-period]").forEach(g=>periods[g.dataset.period].forEach(p=>{
+const b=document.createElement("button");b.className="period";b.textContent=pnames[p];b.onclick=()=>{s.period[g.dataset.period]=p;render();};g.appendChild(b);}));
+document.querySelectorAll("[data-filter]").forEach(g=>["Alle","7 dager","30 dager","Dette året"].forEach(f=>{
+const b=document.createElement("button");b.className="filter";b.textContent=f;b.onclick=()=>{s.filter[g.dataset.filter]=f;s.shown[g.dataset.filter]=5;render();};g.appendChild(b);}));
+document.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{s.shown[b.dataset.more]+=5;render();});
 
-  document.querySelectorAll("[data-period]").forEach(group => {
-    const type = group.dataset.period;
-    const options = type === "daily" ? ["weekly","monthly","yearly"] : ["daily","monthly","yearly"];
-    const labels = { daily:"Daglig", weekly:"Ukentlig", monthly:"Månedlig", yearly:"Årlig" };
-    options.forEach(period => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "period-button"; b.textContent = labels[period];
-      b.addEventListener("click", () => { state.periods[type] = period; renderAll(); });
-      group.appendChild(b);
-    });
-  });
-
-  document.querySelectorAll("[data-filter]").forEach(group => {
-    const type = group.dataset.filter;
-    ["Alle","7 dager","30 dager","Dette året"].forEach(label => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "filter-button"; b.textContent = label;
-      b.addEventListener("click", () => { state.filters[type] = label; state.shown[type] = 10; renderAll(); });
-      group.appendChild(b);
-    });
-  });
-  document.querySelectorAll(".show-more").forEach(btn => btn.addEventListener("click", () => {
-    state.shown[btn.dataset.list] += 10; renderAll();
-  }));
-
-  function filtered(type) {
-    const f = state.filters[type], now = new Date();
-    return [...data[type]].filter(x => {
-      if (f === "Alle") return true;
-      const d = new Date(`${x.date}T00:00:00`);
-      if (f === "Dette året") return d.getFullYear() === now.getFullYear();
-      const days = f === "7 dager" ? 7 : 30;
-      return (now - d) >= 0 && (now - d) <= days * 86400000;
-    }).sort((a,b) => b.date.localeCompare(a.date));
-  }
-  function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-
-  function renderEntries(type) {
-    const list = document.getElementById(`${type}Entries`);
-    const items = filtered(type), shown = items.slice(0, state.shown[type]);
-    list.innerHTML = "";
-    if (!items.length) list.innerHTML = '<div class="empty">Ingen oppføringer ennå.</div>';
-    shown.forEach(x => {
-      const div = document.createElement("div"); div.className = "entry";
-      let detail = "";
-      if (type === "bp") detail = `${x.systolic}/${x.diastolic} mmHg`;
-      if (type === "daily") detail = `Vurdering: ${x.rating}/5 · Årsaker: ${esc((x.reasons||[]).join(", ") || "Ingen")}${x.other ? ` · ${esc(x.other)}` : ""}`;
-      if (type === "sleep") detail = `Score: ${x.score}/100 · ${x.hours} timer`;
-      if (type === "toilet") detail = `<span style="color:${stoolColors[x.stool] || "#333"}">${esc(x.stool)}</span> · Antall: ${x.count} · Årsak: ${esc(x.cause)}${x.comment ? ` · ${esc(x.comment)}` : ""}`;
-      div.innerHTML = `<button class="delete-button entry-actions" aria-label="Slett oppføring">Slett</button><strong>${esc(x.date)}</strong>${detail}`;
-      div.querySelector("button").addEventListener("click", () => {
-        if (confirm("Slette denne oppføringen?")) { data[type] = data[type].filter(y => y.id !== x.id); save(); }
-      });
-      list.appendChild(div);
-    });
-    const more = document.querySelector(`[data-list="${type}"]`);
-    more.hidden = items.length <= state.shown[type];
-    document.querySelector(`[data-filter="${type}"]`).querySelectorAll("button").forEach(b =>
-      b.classList.toggle("active", b.textContent === state.filters[type]));
-  }
-  function renderPeriods() {
-    document.querySelectorAll("[data-period]").forEach(group =>
-      group.querySelectorAll("button").forEach(b =>
-        b.classList.toggle("active", b.textContent.toLowerCase() === ({daily:"daglig",weekly:"ukentlig",monthly:"månedlig",yearly:"årlig"}[state.periods[group.dataset.period]]))));
-  }
-
-  function bucketKey(date, period) {
-    if (period === "yearly") return date.slice(0,4);
-    if (period === "monthly") return date.slice(0,7);
-    if (period === "weekly") {
-      const d = new Date(`${date}T00:00:00`), day = (d.getDay()+6)%7;
-      d.setDate(d.getDate()-day);
-      return d.toISOString().slice(0,10);
-    }
-    return date;
-  }
-  function labelKey(k, period) {
-    if (period === "yearly") return k;
-    if (period === "monthly") return k;
-    if (period === "weekly") return k.slice(5);
-    return k.slice(5);
-  }
-  function aggregate(records, period, field, mode = "avg") {
-    const m = new Map();
-    records.forEach(x => {
-      const k = bucketKey(x.date, period);
-      if (!m.has(k)) m.set(k, []);
-      m.get(k).push(Number(x[field]) || 0);
-    });
-    return [...m].sort((a,b)=>a[0].localeCompare(b[0])).slice(-16).map(([k, vals]) =>
-      ({label:labelKey(k,period), value: mode === "sum" ? vals.reduce((a,b)=>a+b,0) : vals.reduce((a,b)=>a+b,0)/vals.length}));
-  }
-
-  function drawChart(canvas, series, opts = {}) {
-    const rect = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
-    if (!rect.width || !rect.height) return;
-    canvas.width = rect.width*dpr; canvas.height = rect.height*dpr;
-    const ctx = canvas.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
-    const w = rect.width, h = rect.height, left=42, right=12, top=14, bottom=32;
-    ctx.clearRect(0,0,w,h);
-    const values = series.flatMap(s => s.values.map(v=>v.value));
-    let max = opts.max ?? Math.max(1, ...values);
-    if (opts.dynamic) max = Math.max(1, Math.ceil(max * 1.15));
-    const min = opts.min ?? 0, plotW=w-left-right, plotH=h-top-bottom;
-    ctx.font = "11px system-ui"; ctx.fillStyle="#637383"; ctx.strokeStyle="#e2e8ed"; ctx.lineWidth=1;
-    for (let i=0;i<=4;i++) {
-      const y=top+plotH*i/4, val=max-(max-min)*i/4;
-      ctx.beginPath(); ctx.moveTo(left,y); ctx.lineTo(w-right,y); ctx.stroke();
-      ctx.fillText(Number(val.toFixed(1)).toString(), 4, y+4);
-    }
-    const labels = series[0]?.values.map(v=>v.label) || [];
-    labels.forEach((label,i) => {
-      if (labels.length > 8 && i % Math.ceil(labels.length/8) !== 0 && i !== labels.length-1) return;
-      const x=left+(labels.length===1?plotW/2:i*plotW/(Math.max(1,labels.length-1)));
-      ctx.fillText(label, Math.max(left-6,Math.min(w-35,x-13)), h-9);
-    });
-    series.forEach(s => {
-      if (s.type === "bars") {
-        const n=s.values.length, bw=Math.max(4, plotW/Math.max(1,n)*.62);
-        s.values.forEach((v,i)=>{
-          const x=left+(i+.5)*plotW/Math.max(1,n), y=top+plotH-(v.value-min)/(max-min||1)*plotH;
-          ctx.fillStyle=s.color; ctx.fillRect(x-bw/2,y,bw,top+plotH-y);
-        });
-      } else {
-        ctx.strokeStyle=s.color; ctx.lineWidth=2; ctx.beginPath();
-        s.values.forEach((v,i)=>{
-          const x=left+(s.values.length===1?plotW/2:i*plotW/(Math.max(1,s.values.length-1)));
-          const y=top+plotH-(v.value-min)/(max-min||1)*plotH;
-          i ? ctx.lineTo(x,y) : ctx.moveTo(x,y);
-        });
-        ctx.stroke();
-        s.values.forEach((v,i)=>{
-          const x=left+(s.values.length===1?plotW/2:i*plotW/(Math.max(1,s.values.length-1)));
-          const y=top+plotH-(v.value-min)/(max-min||1)*plotH;
-          ctx.fillStyle=s.color; ctx.beginPath(); ctx.arc(x,y,3,0,Math.PI*2); ctx.fill();
-        });
-      }
-    });
-  }
-
-  function renderCharts() {
-    const bpPeriod=state.periods.bp;
-    const bpA=aggregate(data.bp,bpPeriod,"systolic"), bpB=aggregate(data.bp,bpPeriod,"diastolic");
-    drawChart(document.getElementById("bpChart"), [
-      {values:bpA,color:"#c0392b"},{values:bpB,color:"#2463a0"}
-    ], {min:0});
-    const p=state.periods.daily, daily=aggregate(data.daily,p,"rating");
-    drawChart(document.getElementById("dailyChart"), [{values:daily,color:"#27865b"}], {min:0,max:5});
-    const counts={}; reasons.forEach(r=>counts[r]=0);
-    data.daily.forEach(x=>(x.reasons||[]).forEach(r=>{if(counts[r]!==undefined) counts[r]++;}));
-    const reasonVals=Object.entries(counts).map(([label,value])=>({label,value}));
-    drawChart(document.getElementById("reasonChart"), [{values:reasonVals,color:"#5265b4",type:"bars"}], {min:0,dynamic:true});
-    const sp=state.periods.sleep;
-    drawChart(document.getElementById("sleepChart"), [
-      {values:aggregate(data.sleep,sp,"score"),color:"#2463a0"},
-      {values:aggregate(data.sleep,sp,"hours"),color:"#e67e22"}
-    ], {min:0,dynamic:true});
-    const tp=state.periods.toilet;
-    const allKeys=[...new Set(data.toilet.map(x=>bucketKey(x.date,tp)))].sort().slice(-16);
-    const toiletSeries=Object.keys(stoolColors).map(stool=>({
-      color:stoolColors[stool],
-      values:allKeys.map(k=>({label:labelKey(k,tp),value:data.toilet.filter(x=>bucketKey(x.date,tp)===k && x.stool===stool).reduce((sum,x)=>sum+Number(x.count||0),0)}))
-    }));
-    drawChart(document.getElementById("toiletChart"), toiletSeries, {min:0,dynamic:true});
-    document.getElementById("toiletLegend").innerHTML=Object.entries(stoolColors).map(([name,color])=>
-      `<span><i class="dot" style="background:${color}"></i>${esc(name)}</span>`).join("");
-  }
-
-  function renderAll() {
-    ["bp","daily","sleep","toilet"].forEach(renderEntries);
-    renderPeriods();
-    renderCharts();
-  }
-  function setStatus(message) { document.getElementById("status").textContent = message; }
-
-  document.getElementById("backupButton").addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify(data,null,2)], {type:"application/json"});
-    const a=document.createElement("a");
-    a.href=URL.createObjectURL(blob); a.download=`helseoversikt-${today()}.json`; a.click();
-    URL.revokeObjectURL(a.href); setStatus("Sikkerhetskopien er lastet ned.");
-  });
-  document.getElementById("restoreFile").addEventListener("change", async e => {
-    const file=e.target.files[0]; if (!file) return;
-    try {
-      const parsed=JSON.parse(await file.text());
-      if (!parsed || !["bp","daily","sleep","toilet"].every(k=>Array.isArray(parsed[k]))) throw new Error();
-      if (!confirm("Gjenoppretting erstatter dataene som finnes nå. Fortsette?")) return;
-      data=Object.fromEntries(["bp","daily","sleep","toilet"].map(k=>[k,parsed[k].map(x=>({...x,id:x.id || `${Date.now()}-${Math.random()}`}))]));
-      save(); setStatus("Dataene er gjenopprettet.");
-    } catch { setStatus("Filen kunne ikke leses som en gyldig sikkerhetskopi."); }
-    e.target.value="";
-  });
-  document.getElementById("clearButton").addEventListener("click", () => {
-    if (!confirm("Slette alle oppføringer permanent fra denne nettleseren?")) return;
-    data={bp:[],daily:[],sleep:[],toilet:[]}; save(); setStatus("Alle data er slettet.");
-  });
-
-  let resizeTimer;
-  window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer=setTimeout(renderCharts,120); });
-  renderAll();
+function filtered(type){const f=s.filter[type],now=new Date();return [...data[type]].filter(x=>{
+if(f==="Alle")return true;const d=new Date(x.date+"T00:00:00");
+if(f==="Dette året")return d.getFullYear()===now.getFullYear();
+return now-d>=0&&now-d<=(f==="7 dager"?7:30)*86400000;
+}).sort((a,b)=>b.date.localeCompare(a.date));}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderEntries(type){
+const list=document.getElementById(type+"Entries"),items=filtered(type);list.innerHTML="";
+if(!items.length)list.innerHTML='<div class="muted">Ingen oppføringer ennå.</div>';
+items.slice(0,s.shown[type]).forEach(x=>{
+let detail=type==="bp"?`${x.systolic}/${x.diastolic} mmHg`:
+type==="daily"?`Vurdering: ${x.rating}/5 · Årsaker: ${esc((x.reasons||[]).join(", ")||"Ingen")}${x.other?" · "+esc(x.other):""}`:
+type==="sleep"?`Score: ${x.score}/100 · ${x.hours} timer`:
+`<span style="color:${colors[x.stool]||"#333"}">${esc(x.stool)}</span> · Antall: ${x.count} · ${esc(x.cause)}${x.comment?" · "+esc(x.comment):""}`;
+const el=document.createElement("div");el.className="entry";
+el.innerHTML=`<button class="delete" aria-label="Slett oppføring">Slett</button><strong>${esc(x.date)}</strong>${detail}`;
+el.querySelector("button").onclick=()=>{if(confirm("Slette denne oppføringen?")){data[type]=data[type].filter(y=>y.id!==x.id);save();}};
+list.appendChild(el);
+});
+document.querySelector(`[data-more="${type}"]`).hidden=items.length<=s.shown[type];
+document.querySelector(`[data-filter="${type}"]`).querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.textContent===s.filter[type]));
+}
+function key(date,p){if(p==="yearly")return date.slice(0,4);if(p==="monthly")return date.slice(0,7);
+if(p==="weekly"){const d=new Date(date+"T00:00:00");d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toISOString().slice(0,10);}return date;}
+function label(k,p){return p==="yearly"||p==="monthly"?k:k.slice(5);}
+function agg(rows,p,field,mode="avg"){
+const m=new Map();rows.forEach(x=>{const k=key(x.date,p);if(!m.has(k))m.set(k,[]);m.get(k).push(+x[field]||0);});
+return [...m].sort((a,b)=>a[0].localeCompare(b[0])).slice(-16).map(([k,v])=>({label:label(k,p),value:mode==="sum"?v.reduce((a,b)=>a+b,0):v.reduce((a,b)=>a+b,0)/v.length}));
+}
+function chart(canvas,series,opt={}){
+const box=canvas.getBoundingClientRect();if(!box.width)return;
+const dpr=devicePixelRatio||1;canvas.width=box.width*dpr;canvas.height=box.height*dpr;
+const c=canvas.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);const w=box.width,h=box.height,L=42,R=10,T=12,B=30,H=h-T-B,W=w-L-R;
+c.clearRect(0,0,w,h);const vals=series.flatMap(x=>x.values.map(v=>v.value));let max=opt.max??Math.max(1,...vals);
+if(opt.dynamic)max=Math.max(1,Math.ceil(max*1.15));const min=opt.min??0;
+c.font="11px system-ui";c.fillStyle="#637383";c.strokeStyle="#e2e8ed";
+for(let i=0;i<=4;i++){let y=T+H*i/4;c.beginPath();c.moveTo(L,y);c.lineTo(w-R,y);c.stroke();c.fillText((max-(max-min)*i/4).toFixed(max<=5?1:0),3,y+4);}
+const labs=series[0]?.values.map(v=>v.label)||[];
+labs.forEach((v,i)=>{if(labs.length>8&&i%Math.ceil(labs.length/8)!==0&&i!==labs.length-1)return;let x=L+(labs.length===1?W/2:i*W/Math.max(1,labs.length-1));c.fillText(v,x-12,h-8);});
+series.forEach(s=>{if(s.bars){const n=s.values.length,bw=Math.max(4,W/Math.max(1,n)*.6);s.values.forEach((v,i)=>{let x=L+(i+.5)*W/Math.max(1,n),y=T+H-(v.value-min)/(max-min||1)*H;c.fillStyle=s.color;c.fillRect(x-bw/2,y,bw,T+H-y);});return;}
+c.strokeStyle=s.color;c.lineWidth=2;c.beginPath();s.values.forEach((v,i)=>{let x=L+(s.values.length===1?W/2:i*W/Math.max(1,s.values.length-1)),y=T+H-(v.value-min)/(max-min||1)*H;i?c.lineTo(x,y):c.moveTo(x,y);});c.stroke();
+s.values.forEach((v,i)=>{let x=L+(s.values.length===1?W/2:i*W/Math.max(1,s.values.length-1)),y=T+H-(v.value-min)/(max-min||1)*H;c.fillStyle=s.color;c.beginPath();c.arc(x,y,3,0,7);c.fill();});});
+}
+function renderCharts(){
+const bp= s.period.bp;
+chart(bpChart,[{values:agg(data.bp,bp,"systolic"),color:"#c0392b"},{values:agg(data.bp,bp,"diastolic"),color:"#2463a0"}]);
+chart(dailyChart,[{values:agg(data.daily,s.period.daily,"rating"),color:"#27865b"}],{max:5});
+const rc=Object.fromEntries(reasonOptions.map(r=>[r,0]));data.daily.forEach(x=>(x.reasons||[]).forEach(r=>{if(r in rc)rc[r]++;}));
+chart(reasonChart,[{bars:true,color:"#5265b4",values:Object.entries(rc).map(([label,value])=>({label,value}))}],{dynamic:true});
+chart(sleepChart,[{values:agg(data.sleep,s.period.sleep,"score"),color:"#2463a0"},{values:agg(data.sleep,s.period.sleep,"hours"),color:"#e67e22"}],{dynamic:true});
+const tp=s.period.toilet,ks=[...new Set(data.toilet.map(x=>key(x.date,tp)))].sort().slice(-16);
+chart(toiletChart,Object.entries(colors).map(([stool,color])=>({color,values:ks.map(k=>({label:label(k,tp),value:data.toilet.filter(x=>key(x.date,tp)===k&&x.stool===stool).reduce((n,x)=>n+(+x.count||0),0)}))})),{dynamic:true});
+toiletLegend.innerHTML=Object.entries(colors).map(([n,c])=>`<span><i class="dot" style="background:${c}"></i>${n}</span>`).join("");
+}
+function render(){
+types.forEach(renderEntries);
+document.querySelectorAll("[data-period]").forEach(g=>g.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.textContent===pnames[s.period[g.dataset.period]])));
+renderCharts();
+}
+document.getElementById("backup").onclick=async()=>{
+const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+try{
+ if(window.showSaveFilePicker){
+  const handle=await showSaveFilePicker({suggestedName:`helseoversikt-${today()}.json`,types:[{description:"JSON-fil",accept:{"application/json":[".json"]}}]});
+  const writable=await handle.createWritable();await writable.write(blob);await writable.close();status("Sikkerhetskopien er lagret.");return;
+ }
+}catch(e){if(e.name==="AbortError")return;}
+const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`helseoversikt-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+status("Nedlastingen er startet. Velg plassering i nettleserens nedlastingsdialog hvis den vises.");
+};
+document.getElementById("restore").onchange=async e=>{
+const file=e.target.files[0];if(!file)return;
+try{const d=JSON.parse(await file.text());if(!types.every(k=>Array.isArray(d[k])))throw Error();
+if(!confirm("Gjenoppretting erstatter dataene som finnes nå. Fortsette?"))return;
+data=Object.fromEntries(types.map(k=>[k,d[k].map(x=>({...x,id:x.id||uid()}))]));save();status("Dataene er gjenopprettet.");
+}catch{status("Filen kunne ikke leses som en gyldig sikkerhetskopi.");}e.target.value="";
+};
+document.getElementById("clear").onclick=()=>{if(confirm("Slette alle oppføringer fra denne nettleseren?")){data=Object.fromEntries(types.map(k=>[k,[]]));save();status("Alle data er slettet.");}};
+let timer;window.addEventListener("resize",()=>{clearTimeout(timer);timer=setTimeout(renderCharts,120);});
+render();
 })();
 </script>
 </body>
 </html>
-
-
