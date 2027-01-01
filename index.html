@@ -11,8 +11,7 @@ body{margin:0 auto;padding:18px 14px 36px;max-width:760px;background:#f3f7f5;col
 h1{margin:4px 0;font-size:1.65rem}h2{margin-top:0;font-size:1.15rem}
 .intro,.muted{color:#63736c}.intro{margin:0 0 18px}
 .tabs{position:sticky;top:0;z-index:2;display:flex;gap:7px;padding:8px 0;background:#f3f7f5}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
 .tab{flex:1;min-width:0;padding:11px 5px;border:0;border-radius:10px;background:#e1ebe6;color:#184b3d;font-size:.85rem}
 .tab.active,.action{background:#176b55;color:white}
 .card{margin:12px 0;padding:17px;border:1px solid #dce8e2;border-radius:14px;background:white}
@@ -24,11 +23,13 @@ textarea{min-height:80px;resize:vertical}
 .action,.secondary,.delete{width:100%;min-height:44px;margin-top:10px;padding:10px 14px;border:0;border-radius:9px;font-weight:600}
 .secondary{background:#e5f0eb;color:#184b3d}.delete{background:#fae8e5;color:#8b2d20}
 .quick{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
-.quick button{min-height:40px;padding:7px 12px;border:1px solid #bdcdc5;border-radius:8px;background:#f3f7f5;color:#184b3d}
+.quick button{min-height:40px;min-width:42px;padding:7px 12px;border:1px solid #bdcdc5;border-radius:8px;background:#f3f7f5;color:#184b3d}
 .quick button.selected{background:#176b55;color:white;border-color:#176b55}
 .chart-wrap{width:100%;overflow:hidden}canvas{display:block;width:100%;height:230px}
 .entry{padding:12px 0;border-top:1px solid #e5ece8}.entry:first-child{border-top:0}
 .entry p{margin:5px 0 0;line-height:1.45}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;font-size:.88rem}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px}
 @media(max-width:380px){body{padding:12px 10px 28px}.tab{font-size:.76rem}.card{padding:14px}}
 </style>
 </head>
@@ -49,13 +50,15 @@ textarea{min-height:80px;resize:vertical}
 <main>
 <section id="bp" class="panel active">
 <div class="card">
-<h2>Blodtrykk</h2><div class="row">
+<h2>Blodtrykk</h2>
+<div class="row">
 <div><label for="sys">Overtrykk</label><input id="sys" type="number" min="1" placeholder="f.eks. 120"></div>
 <div><label for="dia">Undertrykk</label><input id="dia" type="number" min="1" placeholder="f.eks. 80"></div>
-</div><button class="action" id="saveBp">Lagre blodtrykk</button>
+</div>
+<button class="action" id="saveBp">Lagre blodtrykk</button>
 </div>
 <div class="card"><h2>Blodtrykk over tid</h2><label for="bpRange">Visning</label><select id="bpRange"><option value="day">Daglig</option><option value="month">Månedsvis</option><option value="year">Årsvis</option></select><div class="chart-wrap"><canvas id="bpChart"></canvas></div></div>
-<div class="card"><h2>Blodtrykksoppføringer</h2><div id="bpList"></div></div>
+<div class="card"><h2>Blodtrykksoppføringer</h2><div id="bpList"></div><button class="secondary more" data-list="bpList">Vis flere</button></div>
 </section>
 
 <section id="day" class="panel">
@@ -64,7 +67,8 @@ textarea{min-height:80px;resize:vertical}
 <select id="mood"><option value="">Velg dagsform</option><option>Bra</option><option>Medium</option><option>Dårlig</option></select>
 <label for="dayNote">Kommentar</label><textarea id="dayNote" maxlength="300" placeholder="Valgfritt notat"></textarea>
 <button class="action" id="saveDay">Lagre dagsform</button>
-</div><div class="card"><h2>Dagsformoppføringer</h2><div id="dayList"></div></div>
+</div>
+<div class="card"><h2>Dagsformoppføringer</h2><div id="dayList"></div><button class="secondary more" data-list="dayList">Vis flere</button></div>
 </section>
 
 <section id="sleep" class="panel">
@@ -73,26 +77,41 @@ textarea{min-height:80px;resize:vertical}
 <label for="hours">Søvn (timer, valgfritt)</label><input id="hours" type="number" min="0" max="24" step=".25" placeholder="f.eks. 7,5">
 <button class="action" id="saveSleep">Lagre søvn</button></div>
 <div class="card"><h2>Søvnscore over tid</h2><label for="sleepRange">Visning</label><select id="sleepRange"><option value="day">Daglig</option><option value="month">Månedsvis</option><option value="year">Årsvis</option></select><div class="chart-wrap"><canvas id="sleepChart"></canvas><p id="sleepStats" class="muted"></p></div></div>
-<div class="card"><h2>Søvnoppføringer</h2><div id="sleepList"></div></div>
+<div class="card"><h2>Søvnoppføringer</h2><div id="sleepList"></div><button class="secondary more" data-list="sleepList">Vis flere</button></div>
 </section>
 
 <section id="toilet" class="panel">
 <div class="card"><h2>Doturer</h2>
-<label>Avføring</label><div class="quick" id="stoolChoices">
+<label>Avføring</label>
+<div class="quick" id="stoolChoices">
 <button type="button">Diaré</button><button type="button">Løs</button><button type="button">Vanlig</button><button type="button">Hard</button>
 </div>
-<label for="count">Antall doturer</label><input id="count" type="number" min="0" step="1" placeholder="Velg eller skriv antall">
-<div class="quick" id="countChoices">
-<button type="button">1</button><button type="button">2</button><button type="button">3</button><button type="button">4</button><button type="button">5+</button>
-</div>
+<label>Antall doturer</label><div class="quick" id="countChoices"></div>
 <label>Mulig årsak</label><div class="quick" id="causeChoices">
 <button type="button">Nerver</button><button type="button">Mat</button><button type="button">Drikke</button><button type="button">Ukjent</button>
 </div>
 <label for="comment">Kommentar</label><textarea id="comment" maxlength="500" placeholder="Valgfritt notat"></textarea>
 <button class="action" id="saveToilet">Lagre doturer</button>
 </div>
-<div class="card"><h2>Doturer over tid</h2><label for="toiletRange">Visning</label><select id="toiletRange"><option value="day">Daglig</option><option value="month">Månedsvis</option><option value="year">Årsvis</option></select><div class="chart-wrap"><canvas id="toiletChart"></canvas></div></div>
-<div class="card"><h2>Doturoppføringer</h2><div id="toiletList"></div></div>
+<div class="card"><h2>Doturer over tid</h2>
+<label for="toiletRange">Visning</label>
+<select id="toiletRange"><option value="day">Daglig</option><option value="month">Månedsvis</option><option value="year">Årsvis</option></select>
+<div class="legend">
+<span><i class="dot" style="background:#c0392b"></i>Diaré</span><span><i class="dot" style="background:#e67e22"></i>Løs</span><span><i class="dot" style="background:#27865b"></i>Vanlig</span><span><i class="dot" style="background:#5265b4"></i>Hard</span>
+</div>
+<p class="muted">Høyden viser antall doturer. Fargen viser avføringstype.</p>
+<div class="chart-wrap"><canvas id="toiletChart"></canvas></div>
+</div>
+<div class="card"><h2>Doturoppføringer</h2><div id="toiletList"></div><button class="secondary more" data-list="toiletList">Vis flere</button></div>
+</section>
+
+<section class="card">
+<h2>Backup og gjenoppretting</h2>
+<p class="muted">Backup-filen inneholder oppføringene dine og kan brukes til å gjenopprette dem.</p>
+<button class="action" id="backupButton">Ta backup av alt</button>
+<button class="secondary" id="restoreButton">Gjenopprett fra JSON-fil</button>
+<input id="backupFile" type="file" accept=".json,application/json" hidden>
+<button class="delete" id="clearAll">Slett alle oppføringer</button>
 </section>
 </main>
 
@@ -102,26 +121,54 @@ let entries=read("healthEntries",[]);
 function read(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
 function today(){let d=new Date();d=new Date(d-d.getTimezoneOffset()*60000);return d.toISOString().slice(0,10)}
 $("#date").value=today();
-let stool="",cause="";
+let stool="",cause="",count="";
+const colors={Diaré:"#c0392b",Løs:"#e67e22",Vanlig:"#27865b",Hard:"#5265b4"};
+
+for(let n=0;n<=10;n++){let b=document.createElement("button");b.type="button";b.textContent=n;b.onclick=()=>{count=String(n);$("#countChoices").querySelectorAll("button").forEach(x=>x.classList.toggle("selected",x===b))};$("#countChoices").append(b)}
+function setupChoices(id,callback){$("#"+id).querySelectorAll("button").forEach(b=>b.onclick=()=>{callback(b.textContent);$("#"+id).querySelectorAll("button").forEach(x=>x.classList.toggle("selected",x===b))})}
+setupChoices("stoolChoices",v=>stool=v);setupChoices("causeChoices",v=>cause=v);
 function store(){localStorage.setItem("healthEntries",JSON.stringify(entries));render();charts()}
-function update(changes){let date=$("#date").value;let old=entries.find(x=>x.date===date)||{date};entries=entries.filter(x=>x.date!==date);entries.push({...old,...changes,date});store()}
+function update(changes){let date=$("#date").value,old=entries.find(e=>e.date===date)||{date};entries=entries.filter(e=>e.date!==date);entries.push({...old,...changes,date});store()}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab,.panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");$("#"+b.dataset.tab).classList.add("active");charts()});
-function choose(group,callback){$("#"+group).querySelectorAll("button").forEach(b=>b.onclick=()=>{if(group==="stoolChoices"){stool=b.textContent;$("#stoolChoices").querySelectorAll("button").forEach(x=>x.classList.toggle("selected",x===b))}else if(group==="causeChoices"){cause=b.textContent;$("#causeChoices").querySelectorAll("button").forEach(x=>x.classList.toggle("selected",x===b))}else callback(b)})}
-choose("stoolChoices");choose("causeChoices");
-choose("countChoices",b=>{$("#count").value=b.textContent==="5+"?5:b.textContent});
+
 $("#saveBp").onclick=()=>{let a=$("#sys").value,b=$("#dia").value;if(!a||!b)return alert("Fyll inn både overtrykk og undertrykk.");update({bp:{sys:+a,dia:+b}});$("#sys").value=$("#dia").value=""};
 $("#saveDay").onclick=()=>{let mood=$("#mood").value,note=$("#dayNote").value.trim();if(!mood&&!note)return alert("Legg inn dagsform eller kommentar.");update({day:{mood,note}});$("#mood").value=$("#dayNote").value=""};
 $("#saveSleep").onclick=()=>{let score=$("#score").value,hours=$("#hours").value;if(!score||+score<1||+score>100)return alert("Legg inn søvnscore fra 1 til 100.");update({sleep:{score:+score,hours}});$("#score").value=$("#hours").value=""};
-$("#saveToilet").onclick=()=>{let count=$("#count").value,comment=$("#comment").value.trim();if(!stool&&!count&&!cause&&!comment)return alert("Legg inn minst én opplysning.");update({toilet:{stool,count:count===""?"":+count,cause,comment}});stool=cause="";$("#count").value=$("#comment").value="";document.querySelectorAll("#stoolChoices button,#causeChoices button").forEach(b=>b.classList.remove("selected"))};
-function list(id,type){let box=$("#"+id);box.replaceChildren();let rows=[...entries].filter(e=>e[type]).sort((a,b)=>b.date.localeCompare(a.date));if(!rows.length){box.textContent="Ingen oppføringer ennå.";box.className="muted";return}box.className="";rows.forEach(e=>{let d=e[type],p=document.createElement("p");p.className="entry";let text=e.date+" · ";if(type==="bp")text+=`Blodtrykk ${d.sys}/${d.dia}`;if(type==="day")text+=`Dagsform: ${d.mood||"—"}${d.note?" · "+d.note:""}`;if(type==="sleep")text+=`Søvnscore ${d.score}/100${d.hours?" · "+d.hours+" timer":""}`;if(type==="toilet")text+=`${d.stool||"Avføring ikke valgt"}${d.count!==""&&d.count!=null?" · "+d.count+" dotur(er)":""}${d.cause?" · Mulig årsak: "+d.cause:""}${d.comment?" · Kommentar: "+d.comment:""}`;p.textContent=text;box.append(p)})}
+$("#saveToilet").onclick=()=>{let comment=$("#comment").value.trim();if(!stool&&count===""&&!cause&&!comment)return alert("Legg inn minst én opplysning.");update({toilet:{stool,count:count===""?"":+count,cause,comment}});stool=cause=count="";$("#comment").value="";document.querySelectorAll("#stoolChoices button,#causeChoices button,#countChoices button").forEach(b=>b.classList.remove("selected"))};
+
+const shown={};
+function list(id,type){let box=$("#"+id);box.replaceChildren();let rows=[...entries].filter(e=>e[type]).sort((a,b)=>b.date.localeCompare(a.date));let limit=shown[id]?rows.length:5;
+if(!rows.length){box.textContent="Ingen oppføringer ennå.";box.className="muted";box.nextElementSibling.style.display="none";return}
+box.className="";rows.slice(0,limit).forEach(e=>{let d=e[type],p=document.createElement("p");p.className="entry";let text=e.date+" · ";
+if(type==="bp")text+=`Blodtrykk ${d.sys}/${d.dia}`;
+if(type==="day")text+=`Dagsform: ${d.mood||"—"}${d.note?" · "+d.note:""}`;
+if(type==="sleep")text+=`Søvnscore ${d.score}/100${d.hours?" · "+d.hours+" timer":""}`;
+if(type==="toilet")text+=`${d.stool||"Avføring ikke valgt"}${d.count!==""&&d.count!=null?" · "+d.count+" dotur(er)":""}${d.cause?" · Mulig årsak: "+d.cause:""}${d.comment?" · Kommentar: "+d.comment:""}`;
+p.textContent=text;box.append(p)});
+let btn=box.nextElementSibling;btn.style.display=rows.length>5?"block":"none";btn.textContent=shown[id]?"Vis færre":"Vis flere"}
+document.querySelectorAll(".more").forEach(b=>b.onclick=()=>{let id=b.dataset.list;shown[id]=!shown[id];render()});
 function render(){list("bpList","bp");list("dayList","day");list("sleepList","sleep");list("toiletList","toilet")}
-function periodRows(type,range){let rows=entries.filter(e=>e[type]).sort((a,b)=>a.date.localeCompare(b.date));if(range==="day")return rows.map(e=>({label:e.date,value:type==="bp"?e.bp.sys:type==="sleep"?e.sleep.score:e.toilet.count}));
-let groups={};rows.forEach(e=>{let key=range==="month"?e.date.slice(0,7):e.date.slice(0,4);let v=type==="bp"?e.bp.sys:type==="sleep"?e.sleep.score:Number(e.toilet.count);if(v!==""&&Number.isFinite(+v)){(groups[key]??=[]).push(+v)}});return Object.entries(groups).map(([label,vals])=>({label,value:vals.reduce((a,b)=>a+b,0)/vals.length}))}
-function draw(id,rows,min,max,color){let c=$("#"+id),w=c.getBoundingClientRect().width,h=230,r=window.devicePixelRatio||1;c.width=Math.max(1,w*r);c.height=h*r;let x=c.getContext("2d");x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);let p={l:38,r:10,t:15,b:35},cw=w-p.l-p.r,ch=h-p.t-p.b;x.font="11px system-ui";x.fillStyle="#63736c";x.strokeStyle="#e3ebe7";for(let i=0;i<=4;i++){let y=p.t+ch*i/4;x.beginPath();x.moveTo(p.l,y);x.lineTo(w-p.r,y);x.stroke();x.fillText(String(Math.round(max-(max-min)*i/4)),2,y+4)}if(!rows.length){x.fillText("Legg inn målinger for å se grafen.",p.l,h/2);return}x.strokeStyle=color;x.fillStyle=color;x.lineWidth=2.5;x.beginPath();rows.forEach((a,i)=>{let xx=p.l+(rows.length===1?cw/2:cw*i/(rows.length-1)),yy=p.t+(max-a.value)/(max-min)*ch;i?x.lineTo(xx,yy):x.moveTo(xx,yy);x.beginPath();x.arc(xx,yy,3,0,Math.PI*2);x.fill();x.beginPath();x.moveTo(xx,yy)});x.stroke();rows.forEach((a,i)=>{if(rows.length<=6||i===0||i===rows.length-1||i%Math.ceil(rows.length/5)===0){let xx=p.l+(rows.length===1?cw/2:cw*i/(rows.length-1));x.fillText(a.label,Math.max(p.l,xx-18),h-9)}})}
-function charts(){draw("bpChart",periodRows("bp",$("#bpRange").value),40,200,"#176b55");draw("sleepChart",periodRows("sleep",$("#sleepRange").value),1,100,"#5265b4");draw("toiletChart",periodRows("toilet",$("#toiletRange").value),0,10,"#e07a42");let s=entries.filter(e=>e.sleep).map(e=>e.sleep.score);$("#sleepStats").textContent=s.length?"Gjennomsnitt: "+(s.reduce((a,b)=>a+b,0)/s.length).toFixed(1)+" av 100 · "+s.length+" registreringer":"Statistikk vises når du har lagt inn søvnscore."}
+
+function grouped(type,range){let rows=entries.filter(e=>e[type]).sort((a,b)=>a.date.localeCompare(b.date));if(range==="day")return rows.map(e=>({label:e.date,value:type==="bp"?e.bp.sys:type==="sleep"?e.sleep.score:Number(e.toilet.count)||0,stool:type==="toilet"?e.toilet.stool:""}));
+let g={};rows.forEach(e=>{let key=range==="month"?e.date.slice(0,7):e.date.slice(0,4),v=type==="bp"?e.bp.sys:type==="sleep"?e.sleep.score:Number(e.toilet.count);if(v!==""&&Number.isFinite(+v)){(g[key]??=[]).push({v:+v,stool:e.toilet?.stool})}});
+return Object.entries(g).map(([label,a])=>({label,value:a.reduce((s,x)=>s+x.v,0)/a.length,stool:type==="toilet"?a[a.length-1].stool:""}))}
+function draw(id,rows,min,max,color,toilet=false){let c=$("#"+id),w=c.getBoundingClientRect().width,h=230,r=window.devicePixelRatio||1;c.width=Math.max(1,w*r);c.height=h*r;let x=c.getContext("2d");x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);let p={l:38,r:10,t:15,b:35},cw=w-p.l-p.r,ch=h-p.t-p.b;x.font="11px system-ui";x.fillStyle="#63736c";x.strokeStyle="#e3ebe7";
+for(let i=0;i<=4;i++){let y=p.t+ch*i/4;x.beginPath();x.moveTo(p.l,y);x.lineTo(w-p.r,y);x.stroke();x.fillText(String(Math.round(max-(max-min)*i/4)),2,y+4)}
+if(!rows.length){x.fillText("Legg inn målinger for å se grafen.",p.l,h/2);return}
+let pt=(a,i)=>({xx:p.l+(rows.length===1?cw/2:cw*i/(rows.length-1)),yy:p.t+(max-a.value)/(max-min)*ch});
+if(!toilet){x.strokeStyle=color;x.lineWidth=2.5;x.beginPath();rows.forEach((a,i)=>{let q=pt(a,i);i?x.lineTo(q.xx,q.yy):x.moveTo(q.xx,q.yy)});x.stroke()}
+rows.forEach((a,i)=>{let q=pt(a,i);x.beginPath();x.fillStyle=toilet?(colors[a.stool]||"#777"):color;x.arc(q.xx,q.yy,4,0,Math.PI*2);x.fill();if(rows.length<=6||i===0||i===rows.length-1||i%Math.ceil(rows.length/5)===0)x.fillText(a.label,Math.max(p.l,q.xx-18),h-9)})}
+function charts(){draw("bpChart",grouped("bp",$("#bpRange").value),40,200,"#176b55");draw("sleepChart",grouped("sleep",$("#sleepRange").value),1,100,"#5265b4");draw("toiletChart",grouped("toilet",$("#toiletRange").value),0,10,"#e07a42",true);let a=entries.filter(e=>e.sleep).map(e=>e.sleep.score);$("#sleepStats").textContent=a.length?"Gjennomsnitt: "+(a.reduce((s,n)=>s+n,0)/a.length).toFixed(1)+" av 100 · "+a.length+" registreringer":"Statistikk vises når du har lagt inn søvnscore."}
 ["bpRange","sleepRange","toiletRange"].forEach(id=>$("#"+id).onchange=charts);
-render();charts();window.onresize=charts;
+
+function backup(){let data={app:"Min helselogg",version:1,createdAt:new Date().toISOString(),entries};let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="min-helselogg-backup-"+today()+".json";a.click();URL.revokeObjectURL(url)}
+$("#backupButton").onclick=backup;
+$("#restoreButton").onclick=()=>$("#backupFile").click();
+$("#backupFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!d||!Array.isArray(d.entries))throw Error("Backup-filen har ikke forventet format.");if(!confirm(`Gjenopprette ${d.entries.length} oppføringer? Dette erstatter oppføringene som finnes nå.`))return;entries=d.entries;store();alert("Backupen er gjenopprettet.")}catch(err){alert("Kunne ikke gjenopprette backupen: "+err.message)}finally{e.target.value=""}};
+$("#clearAll").onclick=()=>{if(confirm("Slette alle oppføringer fra denne nettleseren?")){entries=[];store()}};
+render();charts();window.addEventListener("resize",charts);
 </script>
 </body>
 </html>
+
 
