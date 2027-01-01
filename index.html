@@ -114,6 +114,19 @@
       cursor: pointer;
     }
 
+    .secondary {
+      width: 100%;
+      min-height: 44px;
+      margin-top: 8px;
+      padding: 9px 12px;
+      border: 0;
+      border-radius: 8px;
+      background: #e5f0eb;
+      color: #184b3d;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     .small {
       min-height: 44px;
       padding: 8px 12px;
@@ -137,6 +150,8 @@
     .muted { color: #63736c; font-size: .9rem; }
 
     .delete {
+      width: 100%;
+      min-height: 44px;
       margin-top: 12px;
       padding: 9px 12px;
       border: 0;
@@ -145,6 +160,8 @@
       color: #8b2d20;
       cursor: pointer;
     }
+
+    .backup-buttons { display: grid; gap: 8px; }
 
     @media (max-width: 380px) {
       body { padding: 12px 10px 28px; }
@@ -269,6 +286,21 @@
     <section class="card">
       <h2>Oppføringer</h2>
       <div id="entries"></div>
+    </section>
+
+    <section class="card">
+      <h2>Backup og gjenoppretting</h2>
+      <p class="muted">
+        Ta vare på JSON-filen et trygt sted, for eksempel i iCloud Drive.
+        Gjenoppretting erstatter oppføringene som finnes i appen nå.
+      </p>
+
+      <div class="backup-buttons">
+        <button class="action" id="backupButton">Ta backup – last ned JSON</button>
+        <button class="secondary" id="restoreButton">Gjenopprett fra JSON-fil</button>
+        <input id="backupFile" type="file" accept=".json,application/json" hidden>
+      </div>
+
       <button class="delete" id="clearAll">Slett alle oppføringer</button>
     </section>
   </main>
@@ -639,6 +671,76 @@
         : "Statistikk vises når du har lagt inn søvnscore.";
     }
 
+    function downloadBackup() {
+      const backup = {
+        app: "Min helselogg",
+        version: 1,
+        createdAt: new Date().toISOString(),
+        items,
+        entries
+      };
+
+      const blob = new Blob(
+        [JSON.stringify(backup, null, 2)],
+        { type: "application/json" }
+      );
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `min-helselogg-backup-${today()}.json`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    document.querySelector("#backupButton").addEventListener("click", downloadBackup);
+
+    document.querySelector("#restoreButton").addEventListener("click", () => {
+      document.querySelector("#backupFile").click();
+    });
+
+    document.querySelector("#backupFile").addEventListener("change", async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      try {
+        const data = JSON.parse(await file.text());
+
+        if (
+          !data ||
+          !Array.isArray(data.entries) ||
+          !Array.isArray(data.items)
+        ) {
+          throw new Error("Backup-filen har ikke forventet format.");
+        }
+
+        const confirmed = confirm(
+          `Gjenopprette ${data.entries.length} oppføringer? ` +
+          "Dette erstatter oppføringene som finnes i appen nå."
+        );
+
+        if (!confirmed) return;
+
+        entries = data.entries;
+        items = data.items;
+
+        localStorage.setItem("healthEntries", JSON.stringify(entries));
+        localStorage.setItem("healthItems", JSON.stringify(items));
+
+        renderChecks();
+        renderEntries();
+        drawCharts();
+
+        alert("Backupen er gjenopprettet.");
+      } catch (error) {
+        alert(`Kunne ikke gjenopprette backupen: ${error.message}`);
+      } finally {
+        event.target.value = "";
+      }
+    });
+
     document.querySelector("#clearAll").addEventListener("click", () => {
       if (!confirm("Slette alle oppføringer fra denne nettleseren?")) return;
 
@@ -654,3 +756,4 @@
   </script>
 </body>
 </html>
+
