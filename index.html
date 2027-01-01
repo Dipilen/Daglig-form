@@ -291,12 +291,13 @@
     <section class="card">
       <h2>Backup og gjenoppretting</h2>
       <p class="muted">
-        Ta vare på JSON-filen et trygt sted, for eksempel i iCloud Drive.
-        Gjenoppretting erstatter oppføringene som finnes i appen nå.
+        Backup-filen inneholder alle oppføringer fra alle faner og dine egne
+        avhukingsvalg. På iPhone/iPad kan du velge «Lagre i Filer» i delingsmenyen
+        og deretter velge iCloud Drive.
       </p>
 
       <div class="backup-buttons">
-        <button class="action" id="backupButton">Ta backup – last ned JSON</button>
+        <button class="action" id="backupButton">Ta backup av alt</button>
         <button class="secondary" id="restoreButton">Gjenopprett fra JSON-fil</button>
         <input id="backupFile" type="file" accept=".json,application/json" hidden>
       </div>
@@ -671,7 +672,7 @@
         : "Statistikk vises når du har lagt inn søvnscore.";
     }
 
-    function downloadBackup() {
+    function makeBackupFile() {
       const backup = {
         app: "Min helselogg",
         version: 1,
@@ -680,22 +681,71 @@
         entries
       };
 
-      const blob = new Blob(
+      return new File(
         [JSON.stringify(backup, null, 2)],
+        `min-helselogg-backup-${today()}.json`,
         { type: "application/json" }
       );
+    }
 
-      const url = URL.createObjectURL(blob);
+    async function downloadBackup() {
+      const file = makeBackupFile();
+
+      // Nettlesere som støtter Lagre som-dialogen får plassering og filnavn.
+      if ("showSaveFilePicker" in window) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: file.name,
+            types: [{
+              description: "JSON-backup",
+              accept: { "application/json": [".json"] }
+            }]
+          });
+
+          const writable = await handle.createWritable();
+          await writable.write(file);
+          await writable.close();
+          alert("Backup lagret.");
+          return;
+        } catch (error) {
+          if (error.name === "AbortError") return;
+          // Hvis dialogen feiler, prøver koden deling eller vanlig nedlasting.
+        }
+      }
+
+      // På støttede mobiler kan delingsmenyen tilby «Lagre i Filer».
+      if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: "Backup av Min helselogg"
+          });
+          return;
+        } catch (error) {
+          if (error.name === "AbortError") return;
+          // Hvis deling feiler, går koden videre til vanlig nedlasting.
+        }
+      }
+
+      // Reservevalg for nettlesere uten lagre-dialog eller fildeling.
+      const url = URL.createObjectURL(file);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `min-helselogg-backup-${today()}.json`;
+      link.download = file.name;
       document.body.append(link);
       link.click();
       link.remove();
-      URL.revokeObjectURL(url);
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      alert(
+        "Nettleseren støtter ikke valg av lagringssted her. " +
+        "Filen er lastet ned; åpne nedlastingen og velg «Lagre i Filer» hvis det valget vises."
+      );
     }
 
-    document.querySelector("#backupButton").addEventListener("click", downloadBackup);
+    document.querySelector("#backupButton")
+      .addEventListener("click", downloadBackup);
 
     document.querySelector("#restoreButton").addEventListener("click", () => {
       document.querySelector("#backupFile").click();
@@ -708,11 +758,7 @@
       try {
         const data = JSON.parse(await file.text());
 
-        if (
-          !data ||
-          !Array.isArray(data.entries) ||
-          !Array.isArray(data.items)
-        ) {
+        if (!data || !Array.isArray(data.entries) || !Array.isArray(data.items)) {
           throw new Error("Backup-filen har ikke forventet format.");
         }
 
@@ -756,4 +802,5 @@
   </script>
 </body>
 </html>
+
 
