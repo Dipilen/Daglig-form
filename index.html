@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Min helselogg</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; color: #18302b; background: #f3f7f5; }
+    body { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+    h1 { margin-bottom: 4px; }
+    .intro { color: #53645e; margin-top: 0; }
+    section { background: white; border: 1px solid #dce8e2; border-radius: 14px;
+      padding: 18px; margin: 16px 0; }
+    label { display: block; margin: 12px 0 5px; font-weight: 600; }
+    input, select, button { font: inherit; }
+    input[type="number"], input[type="text"], input[type="date"] {
+      box-sizing: border-box; width: 100%; padding: 10px; border: 1px solid #bdcdc5;
+      border-radius: 8px; background: white;
+    }
+    .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 9px; }
+    .check { background: #f5f8f6; padding: 10px; border-radius: 8px; }
+    .check label { display: inline; font-weight: 500; margin: 0 0 0 6px; }
+    button { border: 0; border-radius: 8px; padding: 10px 14px; cursor: pointer; }
+    .primary { background: #176b55; color: white; margin-top: 16px; }
+    .secondary { background: #e5f0eb; color: #184b3d; }
+    .danger { background: #fae8e5; color: #8b2d20; }
+    .row { display: flex; gap: 8px; align-items: end; }
+    .row > div { flex: 1; }
+    .entry { border-top: 1px solid #e5ece8; padding: 12px 0; }
+    .entry:first-child { border-top: 0; }
+    .muted { color: #63736c; font-size: .92rem; }
+    .entry p { margin: 5px 0; }
+  </style>
+</head>
+<body>
+  <h1>Min helselogg</h1>
+  <p class="intro">En enkel logg for egne notater – ikke et diagnoseverktøy.</p>
+
+  <form id="healthForm">
+    <section>
+      <label for="date">Dato</label>
+      <input id="date" type="date" required>
+
+      <div class="row">
+        <div>
+          <label for="sys">Blodtrykk – overtrykk</label>
+          <input id="sys" type="number" min="1" placeholder="f.eks. 120">
+        </div>
+        <div>
+          <label for="dia">Undertrykk</label>
+          <input id="dia" type="number" min="1" placeholder="f.eks. 80">
+        </div>
+      </div>
+
+      <label for="sleep">Søvn (timer)</label>
+      <input id="sleep" type="number" min="0" max="24" step="0.25" placeholder="f.eks. 7,5">
+
+      <label for="toilet">Doturer (antall)</label>
+      <input id="toilet" type="number" min="0" step="1" placeholder="Antall">
+
+      <label for="day">Hvordan var dagen?</label>
+      <select id="day">
+        <option value="">Velg …</option>
+        <option>Bra</option>
+        <option>Medium</option>
+        <option>Dårlig</option>
+      </select>
+    </section>
+
+    <section>
+      <h2>Daglige ting</h2>
+      <div id="checks" class="checks"></div>
+      <div class="row" style="margin-top:14px">
+        <div>
+          <label for="newItem">Legg til egen ting</label>
+          <input id="newItem" type="text" maxlength="40" placeholder="Skriv en ting">
+        </div>
+        <button type="button" id="addItem" class="secondary">Legg til</button>
+      </div>
+    </section>
+
+    <button class="primary" type="submit">Lagre dagens logg</button>
+  </form>
+
+  <section>
+    <h2>Tidligere oppføringer</h2>
+    <div id="entries"></div>
+    <button type="button" id="clearAll" class="danger">Slett alle oppføringer</button>
+  </section>
+
+<script>
+  const defaults = ["Hodeverk", "Sunn mat", "Usunn mat"];
+  const get = (key, fallback) => {
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+    catch { return fallback; }
+  };
+  let items = get("healthItems", defaults);
+  let entries = get("healthEntries", []);
+
+  const dateInput = document.querySelector("#date");
+  dateInput.value = new Date().toLocaleDateString("sv-SE");
+
+  function save(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+  }
+
+  function renderChecks() {
+    const box = document.querySelector("#checks");
+    box.innerHTML = "";
+    items.forEach((item, i) => {
+      const div = document.createElement("div");
+      div.className = "check";
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.id = `check-${i}`;
+      input.value = item;
+      const label = document.createElement("label");
+      label.htmlFor = input.id;
+      label.textContent = item;
+      div.append(input, label);
+      box.append(div);
+    });
+  }
+
+  function renderEntries() {
+    const box = document.querySelector("#entries");
+    box.innerHTML = "";
+    if (!entries.length) {
+      box.innerHTML = '<p class="muted">Ingen oppføringer ennå.</p>';
+      return;
+    }
+    [...entries].sort((a, b) => b.date.localeCompare(a.date)).forEach(entry => {
+      const div = document.createElement("div");
+      div.className = "entry";
+      const details = [
+        entry.bp ? `Blodtrykk: ${entry.bp}` : "",
+        entry.sleep !== "" ? `Søvn: ${entry.sleep} timer` : "",
+        entry.toilet !== "" ? `Doturer: ${entry.toilet}` : "",
+        entry.day ? `Dag: ${entry.day}` : "",
+        entry.checked.length ? `Huket av: ${entry.checked.join(", ")}` : ""
+      ].filter(Boolean);
+      const title = document.createElement("strong");
+      title.textContent = entry.date;
+      const p = document.createElement("p");
+      p.textContent = details.join(" · ") || "Ingen detaljer";
+      div.append(title, p);
+      box.append(div);
+    });
+  }
+
+  document.querySelector("#addItem").addEventListener("click", () => {
+    const input = document.querySelector("#newItem");
+    const value = input.value.trim();
+    if (!value) return;
+    if (!items.includes(value)) {
+      items.push(value);
+      save("healthItems", items);
+      renderChecks();
+    }
+    input.value = "";
+  });
+
+  document.querySelector("#healthForm").addEventListener("submit", event => {
+    event.preventDefault();
+    const sys = document.querySelector("#sys").value;
+    const dia = document.querySelector("#dia").value;
+    const checked = [...document.querySelectorAll("#checks input:checked")].map(x => x.value);
+    const entry = {
+      date: dateInput.value,
+      bp: sys && dia ? `${sys}/${dia} mmHg` : "",
+      sleep: document.querySelector("#sleep").value,
+      toilet: document.querySelector("#toilet").value,
+      day: document.querySelector("#day").value,
+      checked
+    };
+    entries = entries.filter(x => x.date !== entry.date);
+    entries.push(entry);
+    save("healthEntries", entries);
+    renderEntries();
+    event.target.reset();
+    dateInput.value = new Date().toLocaleDateString("sv-SE");
+  });
+
+  document.querySelector("#clearAll").addEventListener("click", () => {
+    if (confirm("Slette alle oppføringer fra denne nettleseren?")) {
+      entries = [];
+      save("healthEntries", entries);
+      renderEntries();
+    }
+  });
+
+  renderChecks();
+  renderEntries();
+</script>
+</body>
+</html>
