@@ -1,806 +1,127 @@
 <!doctype html>
 <html lang="no">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#176b55">
-  <title>Min helselogg</title>
-
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0 auto;
-      padding: 18px 14px 36px;
-      max-width: 760px;
-      background: #f3f7f5;
-      color: #18302b;
-      font-family: system-ui, sans-serif;
-    }
-
-    h1 { margin: 4px 0; font-size: 1.65rem; }
-    h2 { margin-top: 0; font-size: 1.15rem; }
-    .intro { margin: 0 0 18px; color: #53645e; }
-
-    .tabs {
-      position: sticky;
-      top: 0;
-      z-index: 2;
-      display: flex;
-      gap: 7px;
-      padding: 8px 0;
-      background: #f3f7f5;
-    }
-
-    .tab {
-      flex: 1;
-      min-width: 0;
-      padding: 11px 5px;
-      border: 0;
-      border-radius: 10px;
-      background: #e1ebe6;
-      color: #184b3d;
-      font: inherit;
-      font-size: .85rem;
-      cursor: pointer;
-    }
-
-    .tab.active { background: #176b55; color: white; }
-
-    section.card {
-      margin: 12px 0;
-      padding: 17px;
-      border: 1px solid #dce8e2;
-      border-radius: 14px;
-      background: white;
-    }
-
-    .panel { display: none; }
-    .panel.active { display: block; }
-
-    label {
-      display: block;
-      margin: 13px 0 5px;
-      font-weight: 600;
-    }
-
-    input, select, button { font: inherit; }
-
-    input[type="number"],
-    input[type="date"],
-    input[type="text"],
-    select {
-      width: 100%;
-      min-height: 44px;
-      padding: 9px 10px;
-      border: 1px solid #bdcdc5;
-      border-radius: 8px;
-      background: white;
-      color: inherit;
-    }
-
-    .row { display: flex; gap: 10px; }
-    .row > div { flex: 1; min-width: 0; }
-
-    .checks {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .check {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      min-height: 44px;
-      padding: 8px;
-      border-radius: 8px;
-      background: #f3f7f5;
-    }
-
-    .check label { margin: 0; font-weight: 500; }
-    .check input { width: 18px; height: 18px; }
-
-    .action {
-      width: 100%;
-      min-height: 46px;
-      margin-top: 15px;
-      padding: 10px 14px;
-      border: 0;
-      border-radius: 9px;
-      background: #176b55;
-      color: white;
-      font-weight: 650;
-      cursor: pointer;
-    }
-
-    .secondary {
-      width: 100%;
-      min-height: 44px;
-      margin-top: 8px;
-      padding: 9px 12px;
-      border: 0;
-      border-radius: 8px;
-      background: #e5f0eb;
-      color: #184b3d;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .small {
-      min-height: 44px;
-      padding: 8px 12px;
-      border: 0;
-      border-radius: 8px;
-      background: #e5f0eb;
-      color: #184b3d;
-      cursor: pointer;
-    }
-
-    .add-row { display: flex; align-items: end; gap: 8px; }
-    .add-row > div { flex: 1; min-width: 0; }
-
-    .chart-wrap { width: 100%; overflow: hidden; }
-    canvas { display: block; width: 100%; height: 230px; }
-
-    .entry { padding: 12px 0; border-top: 1px solid #e5ece8; }
-    .entry:first-child { border-top: 0; }
-    .entry p { margin: 5px 0 0; line-height: 1.45; }
-
-    .muted { color: #63736c; font-size: .9rem; }
-
-    .delete {
-      width: 100%;
-      min-height: 44px;
-      margin-top: 12px;
-      padding: 9px 12px;
-      border: 0;
-      border-radius: 8px;
-      background: #fae8e5;
-      color: #8b2d20;
-      cursor: pointer;
-    }
-
-    .backup-buttons { display: grid; gap: 8px; }
-
-    @media (max-width: 380px) {
-      body { padding: 12px 10px 28px; }
-      .tab { font-size: .76rem; }
-      section.card { padding: 14px; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#176b55">
+<title>Min helselogg</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:18px 14px 36px;max-width:760px;background:#f3f7f5;color:#18302b;font-family:system-ui,sans-serif}
+h1{margin:4px 0;font-size:1.65rem}h2{margin-top:0;font-size:1.15rem}
+.intro,.muted{color:#63736c}.intro{margin:0 0 18px}
+.tabs{position:sticky;top:0;z-index:2;display:flex;gap:7px;padding:8px 0;background:#f3f7f5}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.tab{flex:1;min-width:0;padding:11px 5px;border:0;border-radius:10px;background:#e1ebe6;color:#184b3d;font-size:.85rem}
+.tab.active,.action{background:#176b55;color:white}
+.card{margin:12px 0;padding:17px;border:1px solid #dce8e2;border-radius:14px;background:white}
+.panel{display:none}.panel.active{display:block}
+label{display:block;margin:13px 0 5px;font-weight:600}
+input,select,textarea{width:100%;min-height:44px;padding:9px 10px;border:1px solid #bdcdc5;border-radius:8px;background:white;color:inherit}
+textarea{min-height:80px;resize:vertical}
+.row{display:flex;gap:10px}.row>div{flex:1;min-width:0}
+.action,.secondary,.delete{width:100%;min-height:44px;margin-top:10px;padding:10px 14px;border:0;border-radius:9px;font-weight:600}
+.secondary{background:#e5f0eb;color:#184b3d}.delete{background:#fae8e5;color:#8b2d20}
+.quick{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
+.quick button{min-height:40px;padding:7px 12px;border:1px solid #bdcdc5;border-radius:8px;background:#f3f7f5;color:#184b3d}
+.quick button.selected{background:#176b55;color:white;border-color:#176b55}
+.chart-wrap{width:100%;overflow:hidden}canvas{display:block;width:100%;height:230px}
+.entry{padding:12px 0;border-top:1px solid #e5ece8}.entry:first-child{border-top:0}
+.entry p{margin:5px 0 0;line-height:1.45}
+@media(max-width:380px){body{padding:12px 10px 28px}.tab{font-size:.76rem}.card{padding:14px}}
+</style>
 </head>
-
 <body>
-  <h1>Min helselogg</h1>
-  <p class="intro">Registrer målinger og følg utviklingen over tid.</p>
-
-  <div class="tabs" role="tablist" aria-label="Helsefaner">
-    <button class="tab active" data-tab="bpPanel" role="tab">Blodtrykk</button>
-    <button class="tab" data-tab="dayPanel" role="tab">Dagsform</button>
-    <button class="tab" data-tab="sleepPanel" role="tab">Søvn</button>
-    <button class="tab" data-tab="toiletPanel" role="tab">Doturer</button>
-  </div>
-
-  <label for="date">Dato for oppføringen</label>
-  <input id="date" type="date">
-
-  <main>
-    <div id="bpPanel" class="panel active">
-      <section class="card">
-        <h2>Blodtrykk</h2>
-
-        <div class="row">
-          <div>
-            <label for="systolic">Overtrykk</label>
-            <input id="systolic" type="number" min="1" placeholder="f.eks. 120">
-          </div>
-          <div>
-            <label for="diastolic">Undertrykk</label>
-            <input id="diastolic" type="number" min="1" placeholder="f.eks. 80">
-          </div>
-        </div>
-
-        <button class="action" id="saveBp">Lagre blodtrykk</button>
-      </section>
-
-      <section class="card">
-        <h2>Blodtrykk over tid</h2>
-        <p class="muted">Overtrykk og undertrykk vises som separate linjer.</p>
-        <div class="chart-wrap"><canvas id="bpChart"></canvas></div>
-      </section>
-    </div>
-
-    <div id="dayPanel" class="panel">
-      <section class="card">
-        <h2>Dagsform</h2>
-
-        <label for="mood">Hvordan var dagen?</label>
-        <select id="mood">
-          <option value="">Velg dagsform</option>
-          <option>Bra</option>
-          <option>Medium</option>
-          <option>Dårlig</option>
-        </select>
-
-        <h2 style="margin-top:20px">Huk av det som passer</h2>
-        <div id="dailyChecks" class="checks"></div>
-
-        <div class="add-row">
-          <div>
-            <label for="newItem">Legg til egen ting</label>
-            <input id="newItem" type="text" maxlength="40" placeholder="f.eks. kvalme">
-          </div>
-          <button class="small" id="addItem" type="button">Legg til</button>
-        </div>
-
-        <button class="action" id="saveDay">Lagre dagsform</button>
-      </section>
-    </div>
-
-    <div id="sleepPanel" class="panel">
-      <section class="card">
-        <h2>Søvn</h2>
-
-        <label for="sleepScore">Søvnscore (1–100)</label>
-        <input id="sleepScore" type="number" min="1" max="100" step="1"
-               placeholder="Gi søvnen en score fra 1 til 100">
-
-        <label for="sleepHours">Søvn (timer, valgfritt)</label>
-        <input id="sleepHours" type="number" min="0" max="24" step="0.25"
-               placeholder="f.eks. 7,5">
-
-        <button class="action" id="saveSleep">Lagre søvn</button>
-      </section>
-
-      <section class="card">
-        <h2>Søvnscore over tid</h2>
-        <div class="chart-wrap"><canvas id="sleepChart"></canvas></div>
-        <p id="sleepStats" class="muted"></p>
-      </section>
-    </div>
-
-    <div id="toiletPanel" class="panel">
-      <section class="card">
-        <h2>Doturer</h2>
-
-        <label for="stool">Avføring</label>
-        <select id="stool">
-          <option value="">Velg …</option>
-          <option>Løs</option>
-          <option>Vanlig</option>
-          <option>Hard</option>
-        </select>
-
-        <label for="toiletCount">Hvor mange ganger på do i dag?</label>
-        <input id="toiletCount" type="number" min="0" step="1" placeholder="Antall">
-
-        <label for="toiletCause">Hva tror du det kan komme av?</label>
-        <input id="toiletCause" type="text" maxlength="200"
-               placeholder="Skriv et valgfritt notat">
-
-        <button class="action" id="saveToilet">Lagre doturer</button>
-      </section>
-    </div>
-
-    <section class="card">
-      <h2>Oppføringer</h2>
-      <div id="entries"></div>
-    </section>
-
-    <section class="card">
-      <h2>Backup og gjenoppretting</h2>
-      <p class="muted">
-        Backup-filen inneholder alle oppføringer fra alle faner og dine egne
-        avhukingsvalg. På iPhone/iPad kan du velge «Lagre i Filer» i delingsmenyen
-        og deretter velge iCloud Drive.
-      </p>
-
-      <div class="backup-buttons">
-        <button class="action" id="backupButton">Ta backup av alt</button>
-        <button class="secondary" id="restoreButton">Gjenopprett fra JSON-fil</button>
-        <input id="backupFile" type="file" accept=".json,application/json" hidden>
-      </div>
-
-      <button class="delete" id="clearAll">Slett alle oppføringer</button>
-    </section>
-  </main>
-
-  <script>
-    const DEFAULT_ITEMS = [
-      "Hodeverk",
-      "Angst",
-      "Anspenthet",
-      "Sunn mat",
-      "Usunn mat"
-    ];
-
-    function readStorage(key, fallback) {
-      try {
-        return JSON.parse(localStorage.getItem(key)) ?? fallback;
-      } catch {
-        return fallback;
-      }
-    }
-
-    let items = readStorage("healthItems", DEFAULT_ITEMS);
-    let entries = readStorage("healthEntries", []);
-
-    const dateInput = document.querySelector("#date");
-
-    function today() {
-      const now = new Date();
-      const localDate = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
-      return localDate.toISOString().slice(0, 10);
-    }
-
-    dateInput.value = today();
-
-    document.querySelectorAll(".tab").forEach(button => {
-      button.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach(panel => panel.classList.remove("active"));
-
-        button.classList.add("active");
-        document.querySelector(`#${button.dataset.tab}`).classList.add("active");
-        drawCharts();
-      });
-    });
-
-    function saveEntries() {
-      localStorage.setItem("healthEntries", JSON.stringify(entries));
-      renderEntries();
-      drawCharts();
-    }
-
-    function getEntry(date) {
-      return entries.find(entry => entry.date === date) || {
-        date,
-        mood: "",
-        checked: [],
-        bp: null,
-        sleepScore: "",
-        sleepHours: "",
-        toilet: null
-      };
-    }
-
-    function addOrUpdate(date, changes) {
-      const existing = getEntry(date);
-      entries = entries.filter(entry => entry.date !== date);
-      entries.push({ ...existing, ...changes, date });
-      saveEntries();
-    }
-
-    function renderChecks() {
-      const box = document.querySelector("#dailyChecks");
-      box.replaceChildren();
-
-      items.forEach((item, index) => {
-        const wrapper = document.createElement("div");
-        wrapper.className = "check";
-
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.id = `check-${index}`;
-        checkbox.value = item;
-
-        const label = document.createElement("label");
-        label.htmlFor = checkbox.id;
-        label.textContent = item;
-
-        wrapper.append(checkbox, label);
-        box.append(wrapper);
-      });
-    }
-
-    document.querySelector("#addItem").addEventListener("click", () => {
-      const field = document.querySelector("#newItem");
-      const value = field.value.trim();
-
-      if (!value) return;
-
-      if (!items.includes(value)) {
-        items.push(value);
-        localStorage.setItem("healthItems", JSON.stringify(items));
-        renderChecks();
-      }
-
-      field.value = "";
-    });
-
-    document.querySelector("#saveBp").addEventListener("click", () => {
-      const systolic = document.querySelector("#systolic").value;
-      const diastolic = document.querySelector("#diastolic").value;
-
-      if (!systolic || !diastolic) {
-        alert("Fyll inn både overtrykk og undertrykk.");
-        return;
-      }
-
-      addOrUpdate(dateInput.value, {
-        bp: {
-          sys: Number(systolic),
-          dia: Number(diastolic)
-        }
-      });
-
-      document.querySelector("#systolic").value = "";
-      document.querySelector("#diastolic").value = "";
-    });
-
-    document.querySelector("#saveDay").addEventListener("click", () => {
-      const checked = [...document.querySelectorAll("#dailyChecks input:checked")]
-        .map(input => input.value);
-
-      addOrUpdate(dateInput.value, {
-        mood: document.querySelector("#mood").value,
-        checked
-      });
-
-      document.querySelector("#mood").value = "";
-      document.querySelectorAll("#dailyChecks input")
-        .forEach(input => input.checked = false);
-    });
-
-    document.querySelector("#saveSleep").addEventListener("click", () => {
-      const score = document.querySelector("#sleepScore").value;
-      const hours = document.querySelector("#sleepHours").value;
-
-      if (!score) {
-        alert("Legg inn en søvnscore fra 1 til 100.");
-        return;
-      }
-
-      if (Number(score) < 1 || Number(score) > 100) {
-        alert("Søvnscore må være mellom 1 og 100.");
-        return;
-      }
-
-      addOrUpdate(dateInput.value, {
-        sleepScore: Number(score),
-        sleepHours: hours
-      });
-
-      document.querySelector("#sleepScore").value = "";
-      document.querySelector("#sleepHours").value = "";
-    });
-
-    document.querySelector("#saveToilet").addEventListener("click", () => {
-      const stool = document.querySelector("#stool").value;
-      const count = document.querySelector("#toiletCount").value;
-      const cause = document.querySelector("#toiletCause").value.trim();
-
-      if (!stool && count === "" && !cause) {
-        alert("Legg inn minst én opplysning.");
-        return;
-      }
-
-      addOrUpdate(dateInput.value, {
-        toilet: {
-          stool,
-          count: count === "" ? "" : Number(count),
-          cause
-        }
-      });
-
-      document.querySelector("#stool").value = "";
-      document.querySelector("#toiletCount").value = "";
-      document.querySelector("#toiletCause").value = "";
-    });
-
-    function renderEntries() {
-      const box = document.querySelector("#entries");
-      box.replaceChildren();
-
-      if (entries.length === 0) {
-        const empty = document.createElement("p");
-        empty.className = "muted";
-        empty.textContent = "Ingen oppføringer ennå.";
-        box.append(empty);
-        return;
-      }
-
-      [...entries]
-        .sort((a, b) => b.date.localeCompare(a.date))
-        .forEach(entry => {
-          const wrapper = document.createElement("div");
-          wrapper.className = "entry";
-
-          const title = document.createElement("strong");
-          title.textContent = entry.date;
-
-          const details = [];
-
-          if (entry.bp) {
-            details.push(`Blodtrykk: ${entry.bp.sys}/${entry.bp.dia}`);
-          }
-
-          if (entry.mood) {
-            details.push(`Dagsform: ${entry.mood}`);
-          }
-
-          if (entry.checked?.length) {
-            details.push(`Huket av: ${entry.checked.join(", ")}`);
-          }
-
-          if (entry.sleepScore) {
-            details.push(`Søvnscore: ${entry.sleepScore}/100`);
-          }
-
-          if (entry.sleepHours) {
-            details.push(`${entry.sleepHours} timer søvn`);
-          }
-
-          if (entry.toilet) {
-            if (entry.toilet.stool) {
-              details.push(`Avføring: ${entry.toilet.stool.toLowerCase()}`);
-            }
-            if (entry.toilet.count !== "") {
-              details.push(`Doturer: ${entry.toilet.count}`);
-            }
-            if (entry.toilet.cause) {
-              details.push(`Eget notat: ${entry.toilet.cause}`);
-            }
-          }
-
-          const paragraph = document.createElement("p");
-          paragraph.textContent = details.join(" · ") || "Ingen detaljer registrert.";
-
-          wrapper.append(title, paragraph);
-          box.append(wrapper);
-        });
-    }
-
-    function drawLineChart(canvasId, series, minY, maxY, labels) {
-      const canvas = document.getElementById(canvasId);
-      const bounds = canvas.getBoundingClientRect();
-      const ratio = window.devicePixelRatio || 1;
-      const width = bounds.width;
-      const height = 230;
-
-      canvas.width = Math.max(1, Math.floor(width * ratio));
-      canvas.height = Math.floor(height * ratio);
-
-      const ctx = canvas.getContext("2d");
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      ctx.clearRect(0, 0, width, height);
-
-      const pad = { left: 40, right: 12, top: 18, bottom: 35 };
-      const chartWidth = width - pad.left - pad.right;
-      const chartHeight = height - pad.top - pad.bottom;
-
-      ctx.font = "12px system-ui";
-      ctx.fillStyle = "#63736c";
-      ctx.strokeStyle = "#e3ebe7";
-      ctx.lineWidth = 1;
-
-      for (let i = 0; i <= 4; i++) {
-        const y = pad.top + chartHeight * i / 4;
-        const value = maxY - (maxY - minY) * i / 4;
-
-        ctx.beginPath();
-        ctx.moveTo(pad.left, y);
-        ctx.lineTo(width - pad.right, y);
-        ctx.stroke();
-        ctx.fillText(String(Math.round(value)), 3, y + 4);
-      }
-
-      if (labels.length === 0) {
-        ctx.fillText("Legg inn målinger for å se grafen.", pad.left, height / 2);
-        return;
-      }
-
-      const xAt = index => pad.left +
-        (labels.length === 1 ? chartWidth / 2 : chartWidth * index / (labels.length - 1));
-
-      labels.forEach((label, index) => {
-        const showLabel =
-          labels.length <= 6 ||
-          index === 0 ||
-          index === labels.length - 1 ||
-          index % Math.ceil(labels.length / 5) === 0;
-
-        if (showLabel) {
-          ctx.fillText(label.slice(5), Math.max(pad.left, xAt(index) - 18), height - 10);
-        }
-      });
-
-      series.forEach(line => {
-        ctx.strokeStyle = line.color;
-        ctx.fillStyle = line.color;
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-
-        line.values.forEach((value, index) => {
-          if (value == null) return;
-
-          const x = xAt(index);
-          const y = pad.top + ((maxY - value) / (maxY - minY)) * chartHeight;
-
-          if (index === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-
-        ctx.stroke();
-
-        line.values.forEach((value, index) => {
-          if (value == null) return;
-
-          const x = xAt(index);
-          const y = pad.top + ((maxY - value) / (maxY - minY)) * chartHeight;
-
-          ctx.beginPath();
-          ctx.arc(x, y, 3.5, 0, Math.PI * 2);
-          ctx.fill();
-        });
-      });
-    }
-
-    function drawCharts() {
-      const ordered = [...entries].sort((a, b) => a.date.localeCompare(b.date));
-      const bpEntries = ordered.filter(entry => entry.bp);
-
-      drawLineChart(
-        "bpChart",
-        [
-          { values: bpEntries.map(entry => entry.bp.sys), color: "#176b55" },
-          { values: bpEntries.map(entry => entry.bp.dia), color: "#e07a42" }
-        ],
-        40,
-        200,
-        bpEntries.map(entry => entry.date)
-      );
-
-      const sleepEntries = ordered.filter(entry => entry.sleepScore);
-
-      drawLineChart(
-        "sleepChart",
-        [
-          { values: sleepEntries.map(entry => entry.sleepScore), color: "#5265b4" }
-        ],
-        1,
-        100,
-        sleepEntries.map(entry => entry.date)
-      );
-
-      const scores = sleepEntries.map(entry => Number(entry.sleepScore));
-      const stats = document.querySelector("#sleepStats");
-
-      stats.textContent = scores.length
-        ? `Gjennomsnitt: ${(scores.reduce((sum, score) => sum + score, 0) / scores.length).toFixed(1)} av 100 · ${scores.length} registreringer`
-        : "Statistikk vises når du har lagt inn søvnscore.";
-    }
-
-    function makeBackupFile() {
-      const backup = {
-        app: "Min helselogg",
-        version: 1,
-        createdAt: new Date().toISOString(),
-        items,
-        entries
-      };
-
-      return new File(
-        [JSON.stringify(backup, null, 2)],
-        `min-helselogg-backup-${today()}.json`,
-        { type: "application/json" }
-      );
-    }
-
-    async function downloadBackup() {
-      const file = makeBackupFile();
-
-      // Nettlesere som støtter Lagre som-dialogen får plassering og filnavn.
-      if ("showSaveFilePicker" in window) {
-        try {
-          const handle = await window.showSaveFilePicker({
-            suggestedName: file.name,
-            types: [{
-              description: "JSON-backup",
-              accept: { "application/json": [".json"] }
-            }]
-          });
-
-          const writable = await handle.createWritable();
-          await writable.write(file);
-          await writable.close();
-          alert("Backup lagret.");
-          return;
-        } catch (error) {
-          if (error.name === "AbortError") return;
-          // Hvis dialogen feiler, prøver koden deling eller vanlig nedlasting.
-        }
-      }
-
-      // På støttede mobiler kan delingsmenyen tilby «Lagre i Filer».
-      if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({
-            files: [file],
-            title: "Backup av Min helselogg"
-          });
-          return;
-        } catch (error) {
-          if (error.name === "AbortError") return;
-          // Hvis deling feiler, går koden videre til vanlig nedlasting.
-        }
-      }
-
-      // Reservevalg for nettlesere uten lagre-dialog eller fildeling.
-      const url = URL.createObjectURL(file);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = file.name;
-      document.body.append(link);
-      link.click();
-      link.remove();
-
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-      alert(
-        "Nettleseren støtter ikke valg av lagringssted her. " +
-        "Filen er lastet ned; åpne nedlastingen og velg «Lagre i Filer» hvis det valget vises."
-      );
-    }
-
-    document.querySelector("#backupButton")
-      .addEventListener("click", downloadBackup);
-
-    document.querySelector("#restoreButton").addEventListener("click", () => {
-      document.querySelector("#backupFile").click();
-    });
-
-    document.querySelector("#backupFile").addEventListener("change", async event => {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      try {
-        const data = JSON.parse(await file.text());
-
-        if (!data || !Array.isArray(data.entries) || !Array.isArray(data.items)) {
-          throw new Error("Backup-filen har ikke forventet format.");
-        }
-
-        const confirmed = confirm(
-          `Gjenopprette ${data.entries.length} oppføringer? ` +
-          "Dette erstatter oppføringene som finnes i appen nå."
-        );
-
-        if (!confirmed) return;
-
-        entries = data.entries;
-        items = data.items;
-
-        localStorage.setItem("healthEntries", JSON.stringify(entries));
-        localStorage.setItem("healthItems", JSON.stringify(items));
-
-        renderChecks();
-        renderEntries();
-        drawCharts();
-
-        alert("Backupen er gjenopprettet.");
-      } catch (error) {
-        alert(`Kunne ikke gjenopprette backupen: ${error.message}`);
-      } finally {
-        event.target.value = "";
-      }
-    });
-
-    document.querySelector("#clearAll").addEventListener("click", () => {
-      if (!confirm("Slette alle oppføringer fra denne nettleseren?")) return;
-
-      entries = [];
-      saveEntries();
-    });
-
-    renderChecks();
-    renderEntries();
-    drawCharts();
-
-    window.addEventListener("resize", drawCharts);
-  </script>
+<h1>Min helselogg</h1>
+<p class="intro">Registrer målinger og følg utviklingen over tid.</p>
+
+<div class="tabs">
+<button class="tab active" data-tab="bp">Blodtrykk</button>
+<button class="tab" data-tab="day">Dagsform</button>
+<button class="tab" data-tab="sleep">Søvn</button>
+<button class="tab" data-tab="toilet">Doturer</button>
+</div>
+
+<label for="date">Dato for oppføringen</label>
+<input id="date" type="date">
+
+<main>
+<section id="bp" class="panel active">
+<div class="card">
+<h2>Blodtrykk</h2><div class="row">
+<div><label for="sys">Overtrykk</label><input id="sys" type="number" min="1" placeholder="f.eks. 120"></div>
+<div><label for="dia">Undertrykk</label><input id="dia" type="number" min="1" placeholder="f.eks. 80"></div>
+</div><button class="action" id="saveBp">Lagre blodtrykk</button>
+</div>
+<div class="card"><h2>Blodtrykk over tid</h2><label for="bpRange">Visning</label><select id="bpRange"><option value="day">Daglig</option><option value="month">Månedsvis</option><option value="year">Årsvis</option></select><div class="chart-wrap"><canvas id="bpChart"></canvas></div></div>
+<div class="card"><h2>Blodtrykksoppføringer</h2><div id="bpList"></div></div>
+</section>
+
+<section id="day" class="panel">
+<div class="card">
+<h2>Dagsform</h2><label for="mood">Hvordan var dagen?</label>
+<select id="mood"><option value="">Velg dagsform</option><option>Bra</option><option>Medium</option><option>Dårlig</option></select>
+<label for="dayNote">Kommentar</label><textarea id="dayNote" maxlength="300" placeholder="Valgfritt notat"></textarea>
+<button class="action" id="saveDay">Lagre dagsform</button>
+</div><div class="card"><h2>Dagsformoppføringer</h2><div id="dayList"></div></div>
+</section>
+
+<section id="sleep" class="panel">
+<div class="card"><h2>Søvn</h2>
+<label for="score">Søvnscore (1–100)</label><input id="score" type="number" min="1" max="100" placeholder="1–100">
+<label for="hours">Søvn (timer, valgfritt)</label><input id="hours" type="number" min="0" max="24" step=".25" placeholder="f.eks. 7,5">
+<button class="action" id="saveSleep">Lagre søvn</button></div>
+<div class="card"><h2>Søvnscore over tid</h2><label for="sleepRange">Visning</label><select id="sleepRange"><option value="day">Daglig</option><option value="month">Månedsvis</option><option value="year">Årsvis</option></select><div class="chart-wrap"><canvas id="sleepChart"></canvas><p id="sleepStats" class="muted"></p></div></div>
+<div class="card"><h2>Søvnoppføringer</h2><div id="sleepList"></div></div>
+</section>
+
+<section id="toilet" class="panel">
+<div class="card"><h2>Doturer</h2>
+<label>Avføring</label><div class="quick" id="stoolChoices">
+<button type="button">Diaré</button><button type="button">Løs</button><button type="button">Vanlig</button><button type="button">Hard</button>
+</div>
+<label for="count">Antall doturer</label><input id="count" type="number" min="0" step="1" placeholder="Velg eller skriv antall">
+<div class="quick" id="countChoices">
+<button type="button">1</button><button type="button">2</button><button type="button">3</button><button type="button">4</button><button type="button">5+</button>
+</div>
+<label>Mulig årsak</label><div class="quick" id="causeChoices">
+<button type="button">Nerver</button><button type="button">Mat</button><button type="button">Drikke</button><button type="button">Ukjent</button>
+</div>
+<label for="comment">Kommentar</label><textarea id="comment" maxlength="500" placeholder="Valgfritt notat"></textarea>
+<button class="action" id="saveToilet">Lagre doturer</button>
+</div>
+<div class="card"><h2>Doturer over tid</h2><label for="toiletRange">Visning</label><select id="toiletRange"><option value="day">Daglig</option><option value="month">Månedsvis</option><option value="year">Årsvis</option></select><div class="chart-wrap"><canvas id="toiletChart"></canvas></div></div>
+<div class="card"><h2>Doturoppføringer</h2><div id="toiletList"></div></div>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+let entries=read("healthEntries",[]);
+function read(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
+function today(){let d=new Date();d=new Date(d-d.getTimezoneOffset()*60000);return d.toISOString().slice(0,10)}
+$("#date").value=today();
+let stool="",cause="";
+function store(){localStorage.setItem("healthEntries",JSON.stringify(entries));render();charts()}
+function update(changes){let date=$("#date").value;let old=entries.find(x=>x.date===date)||{date};entries=entries.filter(x=>x.date!==date);entries.push({...old,...changes,date});store()}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab,.panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");$("#"+b.dataset.tab).classList.add("active");charts()});
+function choose(group,callback){$("#"+group).querySelectorAll("button").forEach(b=>b.onclick=()=>{if(group==="stoolChoices"){stool=b.textContent;$("#stoolChoices").querySelectorAll("button").forEach(x=>x.classList.toggle("selected",x===b))}else if(group==="causeChoices"){cause=b.textContent;$("#causeChoices").querySelectorAll("button").forEach(x=>x.classList.toggle("selected",x===b))}else callback(b)})}
+choose("stoolChoices");choose("causeChoices");
+choose("countChoices",b=>{$("#count").value=b.textContent==="5+"?5:b.textContent});
+$("#saveBp").onclick=()=>{let a=$("#sys").value,b=$("#dia").value;if(!a||!b)return alert("Fyll inn både overtrykk og undertrykk.");update({bp:{sys:+a,dia:+b}});$("#sys").value=$("#dia").value=""};
+$("#saveDay").onclick=()=>{let mood=$("#mood").value,note=$("#dayNote").value.trim();if(!mood&&!note)return alert("Legg inn dagsform eller kommentar.");update({day:{mood,note}});$("#mood").value=$("#dayNote").value=""};
+$("#saveSleep").onclick=()=>{let score=$("#score").value,hours=$("#hours").value;if(!score||+score<1||+score>100)return alert("Legg inn søvnscore fra 1 til 100.");update({sleep:{score:+score,hours}});$("#score").value=$("#hours").value=""};
+$("#saveToilet").onclick=()=>{let count=$("#count").value,comment=$("#comment").value.trim();if(!stool&&!count&&!cause&&!comment)return alert("Legg inn minst én opplysning.");update({toilet:{stool,count:count===""?"":+count,cause,comment}});stool=cause="";$("#count").value=$("#comment").value="";document.querySelectorAll("#stoolChoices button,#causeChoices button").forEach(b=>b.classList.remove("selected"))};
+function list(id,type){let box=$("#"+id);box.replaceChildren();let rows=[...entries].filter(e=>e[type]).sort((a,b)=>b.date.localeCompare(a.date));if(!rows.length){box.textContent="Ingen oppføringer ennå.";box.className="muted";return}box.className="";rows.forEach(e=>{let d=e[type],p=document.createElement("p");p.className="entry";let text=e.date+" · ";if(type==="bp")text+=`Blodtrykk ${d.sys}/${d.dia}`;if(type==="day")text+=`Dagsform: ${d.mood||"—"}${d.note?" · "+d.note:""}`;if(type==="sleep")text+=`Søvnscore ${d.score}/100${d.hours?" · "+d.hours+" timer":""}`;if(type==="toilet")text+=`${d.stool||"Avføring ikke valgt"}${d.count!==""&&d.count!=null?" · "+d.count+" dotur(er)":""}${d.cause?" · Mulig årsak: "+d.cause:""}${d.comment?" · Kommentar: "+d.comment:""}`;p.textContent=text;box.append(p)})}
+function render(){list("bpList","bp");list("dayList","day");list("sleepList","sleep");list("toiletList","toilet")}
+function periodRows(type,range){let rows=entries.filter(e=>e[type]).sort((a,b)=>a.date.localeCompare(b.date));if(range==="day")return rows.map(e=>({label:e.date,value:type==="bp"?e.bp.sys:type==="sleep"?e.sleep.score:e.toilet.count}));
+let groups={};rows.forEach(e=>{let key=range==="month"?e.date.slice(0,7):e.date.slice(0,4);let v=type==="bp"?e.bp.sys:type==="sleep"?e.sleep.score:Number(e.toilet.count);if(v!==""&&Number.isFinite(+v)){(groups[key]??=[]).push(+v)}});return Object.entries(groups).map(([label,vals])=>({label,value:vals.reduce((a,b)=>a+b,0)/vals.length}))}
+function draw(id,rows,min,max,color){let c=$("#"+id),w=c.getBoundingClientRect().width,h=230,r=window.devicePixelRatio||1;c.width=Math.max(1,w*r);c.height=h*r;let x=c.getContext("2d");x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);let p={l:38,r:10,t:15,b:35},cw=w-p.l-p.r,ch=h-p.t-p.b;x.font="11px system-ui";x.fillStyle="#63736c";x.strokeStyle="#e3ebe7";for(let i=0;i<=4;i++){let y=p.t+ch*i/4;x.beginPath();x.moveTo(p.l,y);x.lineTo(w-p.r,y);x.stroke();x.fillText(String(Math.round(max-(max-min)*i/4)),2,y+4)}if(!rows.length){x.fillText("Legg inn målinger for å se grafen.",p.l,h/2);return}x.strokeStyle=color;x.fillStyle=color;x.lineWidth=2.5;x.beginPath();rows.forEach((a,i)=>{let xx=p.l+(rows.length===1?cw/2:cw*i/(rows.length-1)),yy=p.t+(max-a.value)/(max-min)*ch;i?x.lineTo(xx,yy):x.moveTo(xx,yy);x.beginPath();x.arc(xx,yy,3,0,Math.PI*2);x.fill();x.beginPath();x.moveTo(xx,yy)});x.stroke();rows.forEach((a,i)=>{if(rows.length<=6||i===0||i===rows.length-1||i%Math.ceil(rows.length/5)===0){let xx=p.l+(rows.length===1?cw/2:cw*i/(rows.length-1));x.fillText(a.label,Math.max(p.l,xx-18),h-9)}})}
+function charts(){draw("bpChart",periodRows("bp",$("#bpRange").value),40,200,"#176b55");draw("sleepChart",periodRows("sleep",$("#sleepRange").value),1,100,"#5265b4");draw("toiletChart",periodRows("toilet",$("#toiletRange").value),0,10,"#e07a42");let s=entries.filter(e=>e.sleep).map(e=>e.sleep.score);$("#sleepStats").textContent=s.length?"Gjennomsnitt: "+(s.reduce((a,b)=>a+b,0)/s.length).toFixed(1)+" av 100 · "+s.length+" registreringer":"Statistikk vises når du har lagt inn søvnscore."}
+["bpRange","sleepRange","toiletRange"].forEach(id=>$("#"+id).onchange=charts);
+render();charts();window.onresize=charts;
+</script>
 </body>
 </html>
-
 
